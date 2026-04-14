@@ -80,16 +80,18 @@ class JadwalController extends Controller
 
     public function show(Jadwal $jadwal)
     {
-        $jadwal->load(['periode', 'kelas', 'ruangan', 'instruktur', 'praktikum', 'sesi']);
+        $jadwal->load(['periode', 'kelas', 'ruangan', 'instruktur', 'praktikum', 'sesi', 'komponenPenilaian']);
         
-        // Fetch enrolled students with their grades
-        $peserta = \App\Models\PendaftaranPraktikum::with(['peserta', 'nilai'])
+        // Fetch enrolled students with their grades, component scores, and certificates
+        $peserta = \App\Models\PendaftaranPraktikum::with(['peserta', 'nilai', 'nilaiKomponen', 'sertifikat'])
             ->where('kelas_id', $jadwal->kelas_id)
             ->where('praktikum_id', $jadwal->praktikum_id)
             ->where('status', 'diterima')
             ->get();
 
-        return view('admin.jadwal.show', compact('jadwal', 'peserta'));
+        $allHaveCertificates = $peserta->count() > 0 && $peserta->every(fn($p) => $p->sertifikat !== null);
+
+        return view('admin.jadwal.show', compact('jadwal', 'peserta', 'allHaveCertificates'));
     }
 
     public function edit(Jadwal $jadwal)

@@ -368,13 +368,10 @@
                 </thead>
                 <tbody>
                     @for($i = 1; $i <= 10; $i++)
-                        @php
-                            $sesi = $sesiList->where('pertemuan_ke', $i)->first();
-                        @endphp
                         <tr>
                             <td class="col-no">{{ $i }}.</td>
-                            <td class="col-tanggal">{{ $sesi ? $sesi->tanggal->format('d/m/Y') : '' }}</td>
-                            <td class="col-materi">{{ $sesi->materi ?? '' }}</td>
+                            <td class="col-tanggal"></td>
+                            <td class="col-materi"></td>
                             <td class="col-paraf"></td>
                         </tr>
                     @endfor

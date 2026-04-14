@@ -21,6 +21,7 @@ class Jadwal extends Model
         'hari',
         'jam_mulai',
         'jam_selesai',
+        'is_nilai_final',
     ];
 
     public function periode()
@@ -56,5 +57,10 @@ class Jadwal extends Model
     public function modul()
     {
         return $this->hasMany(Modul::class);
+    }
+
+    public function komponenPenilaian()
+    {
+        return $this->hasMany(KomponenPenilaian::class, 'jadwal_id');
     }
 }

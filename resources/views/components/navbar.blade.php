@@ -17,6 +17,7 @@
     <div class="navbar-left">
         <div class="page-title">
             <h1>{{ $title }}</h1>
+            @if(!request()->routeIs('*.dashboard'))
             <nav class="breadcrumb">
                 <a href="{{ route($role . '.dashboard') }}">
                     <i class="fas fa-home"></i>
@@ -24,6 +25,7 @@
                 <span class="separator"><i class="fas fa-chevron-right"></i></span>
                 <span class="current">{{ $title }}</span>
             </nav>
+            @endif
         </div>
     </div>
     

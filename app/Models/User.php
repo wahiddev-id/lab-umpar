@@ -20,6 +20,7 @@ class User extends Authenticatable
         'username',
         'nim',
         'nama',
+        'avatar',
         'email',
         'password',
         'no_hp_wa',

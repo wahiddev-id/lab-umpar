@@ -47,7 +47,10 @@ class AbsensiController extends Controller
             abort(403);
         }
 
-        $jadwal->load(['praktikum', 'kelas', 'sesi']);
+        // Load kelas, praktikum, and sesi along with count of their absensi
+        $jadwal->load(['praktikum', 'kelas', 'sesi' => function ($query) {
+            $query->withCount('absensi');
+        }]);
         
         return view('instruktur.absensi.sesi', compact('jadwal'));
     }
@@ -106,7 +109,10 @@ class AbsensiController extends Controller
             ->pluck('status', 'pendaftaran_id')
             ->toArray();
 
-        return view('instruktur.absensi.absen', compact('sesi', 'pendaftaran', 'absensi'));
+        // Check if attendance has already been filled
+        $is_locked = count($absensi) > 0;
+
+        return view('instruktur.absensi.absen', compact('sesi', 'pendaftaran', 'absensi', 'is_locked'));
     }
 
     public function storeAbsen(Request $request, JadwalSesi $sesi)

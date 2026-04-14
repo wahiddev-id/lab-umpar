@@ -11,7 +11,7 @@ class InstrukturController extends Controller
 {
     public function index()
     {
-        $instruktur = User::where('role', 'instruktur')->latest()->paginate(10);
+        $instruktur = User::with(['jadwal.praktikum', 'jadwal.kelas'])->where('role', 'instruktur')->latest()->paginate(10);
         return view('admin.instruktur.index', compact('instruktur'));
     }
 

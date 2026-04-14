@@ -25,6 +25,13 @@ Route::resource('instruktur', Admin\InstrukturController::class);
 Route::resource('praktikum', Admin\PraktikumController::class);
 Route::resource('kelas', Admin\KelasController::class);
 Route::resource('ruangan', Admin\RuanganController::class);
+Route::resource('laboratories', Admin\LaboratoryController::class);
+Route::resource('facilities', Admin\FacilityController::class);
+Route::resource('video-profiles', Admin\VideoProfileController::class);
+Route::resource('student-works', Admin\StudentWorkController::class);
+Route::resource('news', Admin\NewsController::class);
+Route::resource('announcements', Admin\AnnouncementController::class);
+Route::resource('hero-images', Admin\HeroImageController::class);
 
 // Akademik
 Route::resource('periode', Admin\PeriodeController::class);
@@ -43,7 +50,8 @@ Route::get('/absensi/sesi/{sesi}', [Admin\AbsensiController::class, 'show'])->na
 Route::get('/absensi/laporan', [Admin\AbsensiController::class, 'laporan'])->name('absensi.laporan');
 Route::get('/absensi/export', [Admin\AbsensiController::class, 'export'])->name('absensi.export');
 
-// Sertifikat
-Route::post('/pendaftaran/{id}/generate-sertifikat', [Admin\CertificateController::class, 'generate'])->name('pendaftaran.generate-sertifikat');
+// Sertifikat (Massal via Jadwal)
+Route::post('/jadwal/{jadwal}/generate-sertifikat', [Admin\CertificateController::class, 'generateBulk'])->name('jadwal.generate-sertifikat');
+Route::get('/jadwal/{jadwal}/print-sertifikat', [Admin\CertificateController::class, 'printBulk'])->name('jadwal.print-sertifikat');
 Route::get('/sertifikat/{id}/print', [Admin\CertificateController::class, 'print'])->name('sertifikat.print');
 

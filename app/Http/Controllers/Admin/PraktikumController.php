@@ -17,7 +17,14 @@ class PraktikumController extends Controller
             $query->where('praktikum_ke', $request->praktikum_ke);
         }
         
-        $praktikum = $query->latest()->paginate(100);
+        // Mengurutkan berdasarkan praktikum_ke (konversi romawi ke angka via SQL string mapping) dari yang terbesar ke terkecil
+        $praktikum = $query->orderByRaw(
+            "CASE praktikum_ke 
+                WHEN 'XV' THEN 15 WHEN 'XIV' THEN 14 WHEN 'XIII' THEN 13 WHEN 'XII' THEN 12 WHEN 'XI' THEN 11 
+                WHEN 'X' THEN 10 WHEN 'IX' THEN 9 WHEN 'VIII' THEN 8 WHEN 'VII' THEN 7 WHEN 'VI' THEN 6 
+                WHEN 'V' THEN 5 WHEN 'IV' THEN 4 WHEN 'III' THEN 3 WHEN 'II' THEN 2 WHEN 'I' THEN 1 
+                ELSE 0 END DESC"
+        )->latest()->paginate(100);
 
         // Fetch options for filter
         $maxPraktikum = PeriodePendaftaran::max('praktikum_ke');

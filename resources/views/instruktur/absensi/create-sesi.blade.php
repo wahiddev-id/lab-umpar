@@ -3,210 +3,383 @@
 @section('title', 'Tambah Sesi')
 
 @section('content')
-<div class="form-container">
-    {{-- Form Header --}}
-    <div class="form-header">
-        <div class="form-header-icon">
-            <i class="fas fa-calendar-plus"></i>
-        </div>
-        <div class="form-header-text">
-            <h2>Tambah Sesi Pertemuan</h2>
-            <p>{{ $jadwal->praktikum->nama_praktikum ?? '-' }} - {{ $jadwal->kelas->nama_kelas ?? '-' }}</p>
+<div class="ins-dashboard">
+    {{-- Bagian Header Halaman --}}
+    <div class="ins-page-header">
+        <i class="fas fa-calendar-plus ins-header-watermark"></i>
+        <div class="ins-header-content">
+            <h2 class="ins-header-title">
+                <i class="fas fa-calendar-plus"></i>
+                Tambah Sesi Pertemuan
+            </h2>
+            <p class="ins-header-subtitle" style="margin-bottom: 0.5rem;">{{ $jadwal->praktikum->nama_praktikum ?? '-' }}</p>
+            <p class="ins-header-subtitle">
+                <span class="ins-badge-kelas" style="margin-right: 0.5rem;">Kelas {{ $jadwal->kelas->nama_kelas ?? '-' }}</span> 
+                <i class="fas fa-clock" style="margin: 0 0.4rem 0 0; background:none; padding:0; font-size: 0.9em; backdrop-filter:none;"></i> {{ $jadwal->hari }}, {{ \Carbon\Carbon::parse($jadwal->jam_mulai)->format('H:i') }} - {{ \Carbon\Carbon::parse($jadwal->jam_selesai)->format('H:i') }}
+            </p>
         </div>
     </div>
 
-    {{-- Form --}}
-    <form action="{{ route('instruktur.absensi.store-sesi', $jadwal) }}" method="POST" class="form-card">
-        @csrf
-        
-        <div class="form-group">
-            <label for="pertemuan_ke">Pertemuan Ke <span class="required">*</span></label>
-            <input type="number" name="pertemuan_ke" id="pertemuan_ke" 
-                   value="{{ old('pertemuan_ke', $nextPertemuan) }}" 
-                   min="1" required class="form-control">
-            @error('pertemuan_ke')
-                <span class="error-text">{{ $message }}</span>
-            @enderror
-        </div>
+    {{-- Form Tambah Sesi --}}
+    <div class="ins-form-container">
+        <form action="{{ route('instruktur.absensi.store-sesi', $jadwal) }}" method="POST" class="ins-form-card">
+            @csrf
+            
+            <div class="ins-section-title" style="margin-bottom: 1.5rem;">
+                <h3><i class="fas fa-edit"></i> Detail Sesi Baru</h3>
+            </div>
 
-        <div class="form-group">
-            <label for="tanggal">Tanggal <span class="required">*</span></label>
-            <input type="date" name="tanggal" id="tanggal" 
-                   value="{{ old('tanggal', date('Y-m-d')) }}" 
-                   required class="form-control">
-            @error('tanggal')
-                <span class="error-text">{{ $message }}</span>
-            @enderror
-        </div>
+            <div class="ins-form-group">
+                <label for="pertemuan_ke">Pertemuan Ke <span class="ins-required">*</span></label>
+                <div class="ins-input-wrapper">
+                    <div class="ins-input-icon"><i class="fas fa-hashtag"></i></div>
+                    <input type="number" name="pertemuan_ke" id="pertemuan_ke" 
+                           value="{{ old('pertemuan_ke', $nextPertemuan) }}" 
+                           min="1" required class="ins-form-control">
+                </div>
+                @error('pertemuan_ke')
+                    <span class="ins-error-text"><i class="fas fa-exclamation-circle"></i> {{ $message }}</span>
+                @enderror
+            </div>
 
-        <div class="form-group">
-            <label for="materi">Materi (Opsional)</label>
-            <input type="text" name="materi" id="materi" 
-                   value="{{ old('materi') }}" 
-                   placeholder="Contoh: Pengenalan Dasar" 
-                   class="form-control">
-            @error('materi')
-                <span class="error-text">{{ $message }}</span>
-            @enderror
-        </div>
+            <div class="ins-form-group">
+                <label for="tanggal">Tanggal Pertemuan <span class="ins-required">*</span></label>
+                <div class="ins-input-wrapper">
+                    <div class="ins-input-icon"><i class="fas fa-calendar-alt"></i></div>
+                    <input type="date" name="tanggal" id="tanggal" 
+                           value="{{ old('tanggal', date('Y-m-d')) }}" 
+                           required class="ins-form-control">
+                </div>
+                @error('tanggal')
+                    <span class="ins-error-text"><i class="fas fa-exclamation-circle"></i> {{ $message }}</span>
+                @enderror
+            </div>
 
-        <div class="form-actions">
-            <a href="{{ route('instruktur.absensi.sesi', $jadwal) }}" class="btn btn-secondary">
-                <i class="fas fa-arrow-left"></i>
-                Batal
-            </a>
-            <button type="submit" class="btn btn-primary">
-                <i class="fas fa-save"></i>
-                Simpan Sesi
-            </button>
-        </div>
-    </form>
+            <div class="ins-form-group">
+                <label for="materi">Materi (Opsional)</label>
+                <div class="ins-input-wrapper">
+                    <div class="ins-input-icon"><i class="fas fa-book"></i></div>
+                    <input type="text" name="materi" id="materi" 
+                           value="{{ old('materi') }}" 
+                           placeholder="Contoh: Pengenalan Dasar Laboratorium" 
+                           class="ins-form-control">
+                </div>
+                @error('materi')
+                    <span class="ins-error-text"><i class="fas fa-exclamation-circle"></i> {{ $message }}</span>
+                @enderror
+            </div>
+
+            <div class="ins-form-actions">
+                <a href="{{ route('instruktur.absensi.sesi', $jadwal) }}" class="ins-btn-back">
+                    <i class="fas fa-times"></i> Batal
+                </a>
+                <button type="submit" class="ins-btn-action">
+                    <i class="fas fa-save"></i> Simpan Sesi
+                </button>
+            </div>
+        </form>
+    </div>
 </div>
 @endsection
 
 @push('styles')
 <style>
-/* =====================================================
-   FORM STYLES
-   ===================================================== */
+    /* ===================================================
+       FORM TAMBAH SESI — TEMA EMERALD GREEN NAVY-TEAL
+       =================================================== */
 
-.form-container {
-    max-width: 600px;
-    margin: 0 auto;
-}
+    .ins-dashboard {
+        color: #1e293b;
+        max-width: 900px; /* Lebar dibatasi untuk form */
+        margin: 0 auto;
+    }
 
-.form-header {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    padding: 1.5rem;
-    background: linear-gradient(135deg, #0891b2 0%, #06b6d4 100%);
-    border-radius: 16px;
-    color: white;
-    margin-bottom: 1.5rem;
-}
+    /* -------- HEADER HALAMAN -------- */
+    .ins-page-header {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        border-radius: 20px;
+        padding: 2rem 2.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+        border: 1px solid #059669;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 30px rgba(16, 185, 129, 0.25);
+    }
 
-.form-header-icon {
-    width: 56px;
-    height: 56px;
-    background: rgba(255, 255, 255, 0.2);
-    border-radius: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.5rem;
-}
+    .ins-page-header::before {
+        content: '';
+        position: absolute;
+        top: -50px;
+        right: -50px;
+        width: 250px;
+        height: 250px;
+        background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 1;
+    }
 
-.form-header-text h2 {
-    font-size: 1.25rem;
-    font-weight: 700;
-    margin-bottom: 0.25rem;
-}
+    .ins-page-header::after {
+        content: '';
+        position: absolute;
+        top: 0; right: 0; bottom: 0; left: 0;
+        background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1.5px, transparent 1.5px);
+        background-size: 20px 20px;
+        z-index: 1;
+        pointer-events: none;
+    }
 
-.form-header-text p {
-    font-size: 0.875rem;
-    opacity: 0.9;
-}
+    .ins-header-watermark {
+        position: absolute;
+        right: 5%;
+        bottom: -40%;
+        font-size: 14rem;
+        color: rgba(255, 255, 255, 0.08);
+        transform: rotate(-10deg);
+        z-index: 1;
+        pointer-events: none;
+    }
 
-.form-card {
-    background: white;
-    border-radius: 16px;
-    padding: 1.5rem;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-}
+    .ins-header-content {
+        position: relative;
+        z-index: 2;
+    }
 
-.form-group {
-    margin-bottom: 1.25rem;
-}
+    .ins-header-title {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #ffffff;
+        margin: 0 0 0.5rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
 
-.form-group label {
-    display: block;
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: #374151;
-    margin-bottom: 0.5rem;
-}
+    .ins-header-title i {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 0.6rem;
+        border-radius: 12px;
+        font-size: 1.25rem;
+        backdrop-filter: blur(4px);
+    }
 
-.required {
-    color: #ef4444;
-}
+    .ins-header-subtitle {
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 0.95rem;
+        margin: 0;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+    }
 
-.form-control {
-    width: 100%;
-    padding: 0.75rem 1rem;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    font-size: 0.9375rem;
-    color: #0f172a;
-    transition: all 0.2s ease;
-}
+    .ins-badge-kelas {
+        background: #f59e0b;
+        color: white;
+        padding: 0.25rem 0.75rem;
+        border-radius: 8px;
+        font-weight: 800;
+        font-size: 0.85rem;
+        box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+        border: 1px solid #d97706;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
 
-.form-control:focus {
-    outline: none;
-    border-color: #0891b2;
-    box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.1);
-}
+    /* -------- FORM STYLES -------- */
+    .ins-form-container {
+        width: 100%;
+    }
 
-.error-text {
-    display: block;
-    font-size: 0.8125rem;
-    color: #ef4444;
-    margin-top: 0.375rem;
-}
+    .ins-form-card {
+        background: white;
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+        border: 1px solid #f1f5f9;
+    }
 
-.form-actions {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-top: 1.5rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid #e2e8f0;
-}
+    .ins-section-title h3 {
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        border-bottom: 2px solid #f1f5f9;
+        padding-bottom: 0.75rem;
+    }
 
-.btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.75rem 1.5rem;
-    border-radius: 10px;
-    font-size: 0.9375rem;
-    font-weight: 500;
-    text-decoration: none;
-    transition: all 0.2s ease;
-    border: none;
-    cursor: pointer;
-}
+    .ins-section-title h3 i {
+        color: #10b981;
+        font-size: 1rem;
+    }
 
-.btn-primary {
-    background: linear-gradient(135deg, #0891b2 0%, #22d3ee 100%);
-    color: white;
-    box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
-}
+    .ins-form-group {
+        margin-bottom: 1.5rem;
+    }
 
-.btn-primary:hover {
-    box-shadow: 0 6px 20px rgba(6, 182, 212, 0.4);
-}
+    .ins-form-group label {
+        display: block;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 0.5rem;
+    }
 
-.btn-secondary {
-    background: white;
-    color: #475569;
-    border: 1px solid #e2e8f0;
-}
+    .ins-required {
+        color: #ef4444;
+    }
 
-.btn-secondary:hover {
-    background: #f1f5f9;
-}
+    .ins-input-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
 
-@media (max-width: 640px) {
-    .form-actions {
-        flex-direction: column-reverse;
+    .ins-input-icon {
+        position: absolute;
+        left: 1rem;
+        color: #94a3b8;
+        font-size: 1rem;
+        pointer-events: none;
+    }
+
+    .ins-form-control {
+        width: 100%;
+        padding: 0.8rem 1rem 0.8rem 2.8rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 0.95rem;
+        color: #0f172a;
+        background: #f8fafc;
+        transition: all 0.25s ease;
+        font-family: inherit; /* Inherit global font (Poppins/Jakarta) */
+    }
+
+    .ins-form-control:focus {
+        outline: none;
+        border-color: #10b981;
+        background: #ffffff;
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
     }
     
-    .btn {
-        width: 100%;
-        justify-content: center;
+    .ins-form-control::placeholder {
+        color: #94a3b8;
     }
-}
+
+    .ins-error-text {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: #ef4444;
+        margin-top: 0.5rem;
+    }
+
+    /* -------- TOMBOL ------- */
+    .ins-form-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 1rem;
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #f1f5f9;
+    }
+
+    .ins-btn-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        padding: 0.8rem 1.5rem;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.25s;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+        border: none;
+        cursor: pointer;
+    }
+
+    .ins-btn-action:hover {
+        background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+        box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
+        transform: translateY(-2px);
+    }
+
+    .ins-btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        background: #f1f5f9;
+        color: #475569;
+        padding: 0.8rem 1.5rem;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.25s;
+    }
+
+    .ins-btn-back:hover {
+        background: #e2e8f0;
+        color: #0f172a;
+    }
+
+    /* -------- RESPONSIVE -------- */
+    @media (max-width: 768px) {
+        .ins-page-header {
+            padding: 1.25rem 1.25rem;
+            border-radius: 16px;
+        }
+
+        .ins-header-title {
+            font-size: 1.2rem;
+            gap: 0.5rem;
+        }
+
+        .ins-header-title i {
+            font-size: 1rem;
+            padding: 0.4rem;
+            border-radius: 10px;
+        }
+
+        .ins-header-subtitle {
+            font-size: 0.8rem;
+        }
+
+        .ins-badge-kelas {
+            font-size: 0.75rem;
+            padding: 0.2rem 0.55rem;
+        }
+
+        .ins-header-watermark {
+            font-size: 8rem;
+        }
+
+        .ins-form-card {
+            padding: 1.25rem;
+        }
+
+        .ins-form-actions {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+        .ins-btn-action, .ins-btn-back {
+            justify-content: center;
+            width: 100%;
+        }
+    }
 </style>
 @endpush
 

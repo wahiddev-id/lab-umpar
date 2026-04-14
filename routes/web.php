@@ -17,9 +17,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 // Home
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+Route::get('/', [App\Http\Controllers\WelcomeController::class, 'index'])->name('home');
 
 // Public Verification Route
 Route::get('/verifikasi/sertifikat/{kode}', [App\Http\Controllers\VerifikasiController::class, 'check'])->name('verifikasi.check');
@@ -80,4 +78,6 @@ Route::middleware(['auth', MahasiswaMiddleware::class])
 //    ->prefix('peserta')
 //    ->name('peserta.')
 //    ->group(base_path('routes/peserta.php'));
+
+
 

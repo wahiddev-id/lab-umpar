@@ -4,12 +4,10 @@
     <!-- Logo Header -->
     <div class="sidebar-header">
         <a href="{{ route($role . '.dashboard') }}" class="sidebar-logo">
-            <div class="logo-icon">
-                <i class="fas fa-flask"></i>
-            </div>
-            <div class="logo-text">
-                <span class="logo-title">Lab Praktikum</span>
-                <span class="logo-subtitle">UMPAR</span>
+            <img src="{{ asset('images/logo-lab.png') }}" alt="Logo" class="logo-img">
+            <div class="logo-text-wrapper">
+                <span class="logo-title">Lab<span class="logo-subtitle">Informatika</span></span>
+                <span class="logo-umpar">UMPAR</span>
             </div>
         </a>
     </div>
@@ -26,35 +24,74 @@
                 <span class="nav-text">Dashboard</span>
             </a>
             
+            {{-- Master Data --}}
             <div class="nav-section">
                 <span class="nav-section-title">Master Data</span>
             </div>
-            <a href="{{ route('admin.peserta.index') }}" 
-               class="nav-item {{ request()->routeIs('admin.peserta.*') ? 'active' : '' }}">
-                <span class="nav-icon"><i class="fas fa-users"></i></span>
-                <span class="nav-text">Peserta</span>
-            </a>
-            <a href="{{ route('admin.instruktur.index') }}" 
-               class="nav-item {{ request()->routeIs('admin.instruktur.*') ? 'active' : '' }}">
-                <span class="nav-icon"><i class="fas fa-chalkboard-teacher"></i></span>
-                <span class="nav-text">Instruktur</span>
-            </a>
-            <a href="{{ route('admin.praktikum.index') }}" 
-               class="nav-item {{ request()->routeIs('admin.praktikum.*') ? 'active' : '' }}">
-                <span class="nav-icon"><i class="fas fa-book"></i></span>
-                <span class="nav-text">Praktikum</span>
-            </a>
-            <a href="{{ route('admin.kelas.index') }}" 
-               class="nav-item {{ request()->routeIs('admin.kelas.*') ? 'active' : '' }}">
-                <span class="nav-icon"><i class="fas fa-layer-group"></i></span>
-                <span class="nav-text">Kelas</span>
-            </a>
-            <a href="{{ route('admin.ruangan.index') }}" 
-               class="nav-item {{ request()->routeIs('admin.ruangan.*') ? 'active' : '' }}">
-                <span class="nav-icon"><i class="fas fa-door-open"></i></span>
-                <span class="nav-text">Ruangan</span>
-            </a>
-            
+                <a href="{{ route('admin.peserta.index') }}" 
+                   class="nav-item {{ request()->routeIs('admin.peserta.*') ? 'active' : '' }}">
+                    <span class="nav-icon"><i class="fas fa-users"></i></span>
+                    <span class="nav-text">Peserta</span>
+                </a>
+                <a href="{{ route('admin.instruktur.index') }}" 
+                   class="nav-item {{ request()->routeIs('admin.instruktur.*') ? 'active' : '' }}">
+                    <span class="nav-icon"><i class="fas fa-chalkboard-teacher"></i></span>
+                    <span class="nav-text">Instruktur</span>
+                </a>
+                <a href="{{ route('admin.praktikum.index') }}" 
+                   class="nav-item {{ request()->routeIs('admin.praktikum.*') ? 'active' : '' }}">
+                    <span class="nav-icon"><i class="fas fa-book"></i></span>
+                    <span class="nav-text">Praktikum</span>
+                </a>
+                <a href="{{ route('admin.kelas.index') }}" 
+                   class="nav-item {{ request()->routeIs('admin.kelas.*') ? 'active' : '' }}">
+                    <span class="nav-icon"><i class="fas fa-layer-group"></i></span>
+                    <span class="nav-text">Kelas</span>
+                </a>
+                <a href="{{ route('admin.ruangan.index') }}" 
+                   class="nav-item {{ request()->routeIs('admin.ruangan.*') ? 'active' : '' }}">
+                    <span class="nav-icon"><i class="fas fa-door-open"></i></span>
+                    <span class="nav-text">Ruangan</span>
+                </a>
+                <a href="{{ route('admin.laboratories.index') }}" 
+                   class="nav-item {{ request()->routeIs('admin.laboratories.*') ? 'active' : '' }}">
+                    <span class="nav-icon"><i class="fas fa-flask"></i></span>
+                    <span class="nav-text">Laboratorium</span>
+                </a>
+                <a href="{{ route('admin.facilities.index') }}" 
+                   class="nav-item {{ request()->routeIs('admin.facilities.*') ? 'active' : '' }}">
+                    <span class="nav-icon"><i class="fas fa-list-ul"></i></span>
+                    <span class="nav-text">Fasilitas</span>
+                </a>
+            {{-- Konten Publik --}}
+            <div class="nav-section">
+                <span class="nav-section-title">Konten Publik</span>
+            </div>
+                <a href="{{ route('admin.video-profiles.index') }}" 
+                   class="nav-item {{ request()->routeIs('admin.video-profiles.*') ? 'active' : '' }}">
+                    <span class="nav-icon"><i class="fab fa-youtube"></i></span>
+                    <span class="nav-text">Profil Video</span>
+                </a>
+                <a href="{{ route('admin.student-works.index') }}" 
+                   class="nav-item {{ request()->routeIs('admin.student-works.*') ? 'active' : '' }}">
+                    <span class="nav-icon"><i class="fas fa-trophy"></i></span>
+                    <span class="nav-text">Karya Mahasiswa</span>
+                </a>
+                <a href="{{ route('admin.news.index') }}" 
+                   class="nav-item {{ request()->routeIs('admin.news.*') ? 'active' : '' }}">
+                    <span class="nav-icon"><i class="far fa-newspaper"></i></span>
+                    <span class="nav-text">Berita</span>
+                </a>
+                <a href="{{ route('admin.announcements.index') }}" 
+                   class="nav-item {{ request()->routeIs('admin.announcements.*') ? 'active' : '' }}">
+                    <span class="nav-icon"><i class="fas fa-bullhorn"></i></span>
+                    <span class="nav-text">Pengumuman</span>
+                </a>
+                <a href="{{ route('admin.hero-images.index') }}" 
+                   class="nav-item {{ request()->routeIs('admin.hero-images.*') ? 'active' : '' }}">
+                    <span class="nav-icon"><i class="fas fa-images"></i></span>
+                    <span class="nav-text">Gambar Hero</span>
+                </a>
             <div class="nav-section">
                 <span class="nav-section-title">Akademik</span>
             </div>
@@ -176,17 +213,63 @@
                 <span>Logout</span>
             </button>
         </form>
-        <div class="version-badge">
-            <i class="fas fa-code-branch"></i>
-            <span>v1.0.0</span>
-        </div>
+
     </div>
 </aside>
 
+@php
+    $theme = [
+        'bg' => '#1e1b4b', // Default Indigo 950 (Admin)
+        'active' => '#4f46e5', // Default Indigo 600
+        'hover' => 'rgba(255, 255, 255, 0.08)',
+        'text_inactive' => '#c7d2fe', // Indigo 200
+        'logo_subtitle' => '#a5b4fc', // Indigo 300
+        'glow_color' => 'rgba(79, 70, 229, 0.4)', // Indigo 600 glow
+        'neon_border' => 'linear-gradient(180deg, #818cf8 0%, #6366f1 100%)', // Indigo 400 to 500
+        'neon_shadow' => 'rgba(129, 140, 248, 0.8)', // Indigo 400 shadow
+        'icon_hover' => '#c7d2fe', // Indigo 200
+        'icon_hover_glow' => 'rgba(99, 102, 241, 0.6)', // Indigo 500 glow
+        'icon_active' => '#818cf8', // Indigo 400
+    ];
+
+    if ($role === 'instruktur') {
+        $theme = [
+            'bg' => '#064e3b', // Deep Emerald / Green
+            'active' => '#16a34a', // Green 600
+            'hover' => 'rgba(255, 255, 255, 0.08)',
+            'text_inactive' => '#a7f3d0', // Light emerald text
+            'logo_subtitle' => '#6ee7b7', // Emerald accent
+            'glow_color' => 'rgba(22, 163, 74, 0.4)',
+            'neon_border' => 'linear-gradient(180deg, #34d399 0%, #10b981 100%)',
+            'neon_shadow' => 'rgba(52, 211, 153, 0.8)',
+            'icon_hover' => '#6ee7b7',
+            'icon_hover_glow' => 'rgba(16, 185, 129, 0.6)',
+            'icon_active' => '#ffffff',
+        ];
+    }
+@endphp
+
 <style>
 /* =====================================================
-   PREMIUM SIDEBAR STYLES
+   DYNAMIC SIDEBAR (BRAND MATCHING)
    ===================================================== */
+:root {
+    --sidebar-width: 220px;
+    --sidebar-bg: {{ $theme['bg'] }};
+    --sidebar-nav-hover: {{ $theme['hover'] }};
+    --sidebar-nav-active: {{ $theme['active'] }};
+    --text-inactive: {{ $theme['text_inactive'] }};
+    --text-active: #ffffff;
+    
+    --theme-logo-subtitle: {{ $theme['logo_subtitle'] }};
+    --theme-glow: {{ $theme['glow_color'] }};
+    --theme-neon-border: {{ $theme['neon_border'] }};
+    --theme-neon-shadow: {{ $theme['neon_shadow'] }};
+    --theme-icon-hover: {{ $theme['icon_hover'] }};
+    --theme-icon-hover-glow: {{ $theme['icon_hover_glow'] }};
+    --theme-icon-active: {{ $theme['icon_active'] }};
+}
+
 .sidebar {
     position: fixed;
     left: 0;
@@ -197,132 +280,128 @@
     z-index: 1000;
     display: flex;
     flex-direction: column;
-    transition: transform var(--transition-slow);
-    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.15);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    color: white;
+    box-shadow: 4px 0 20px rgba(0,0,0,0.05);
 }
 
 /* Sidebar Header */
 .sidebar-header {
-    padding: 1.5rem;
-    border-bottom: 1px solid var(--sidebar-border);
+    padding: 2rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .sidebar-logo {
     display: flex;
     align-items: center;
-    gap: 0.875rem;
+    gap: 0.6rem; /* Slightly reduced gap */
     text-decoration: none;
     color: white;
 }
 
-.logo-icon {
-    width: 48px;
-    height: 48px;
-    background: var(--gradient-primary);
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.375rem;
-    color: white;
-    box-shadow: var(--shadow-glow);
-    transition: all var(--transition-base);
+.logo-img {
+    height: 38px;
+    width: auto;
+    object-fit: contain;
 }
 
-.sidebar-logo:hover .logo-icon {
-    transform: scale(1.05);
-    box-shadow: var(--shadow-glow-lg);
-}
-
-.logo-text {
+.logo-text-wrapper {
     display: flex;
     flex-direction: column;
 }
 
 .logo-title {
-    font-size: 1.125rem;
-    font-weight: 700;
-    color: white;
-    line-height: 1.2;
+    font-size: 1.1rem; /* Reduced from 1.25rem to prevent edge touching */
+    font-weight: 800;
+    line-height: 1;
+    color: #ffffff;
+    letter-spacing: 0;
 }
 
 .logo-subtitle {
-    font-size: 0.75rem;
-    color: var(--cyan-400);
-    font-weight: 500;
-    letter-spacing: 0.05em;
+    color: var(--theme-logo-subtitle); /* Dynamic accent */
+    font-weight: 800;
+}
+
+.logo-umpar {
+    font-size: 0.6rem;
+    color: #94a3b8; /* Slate light gray */
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    margin-top: 2px;
 }
 
 /* Navigation */
 .sidebar-nav {
     flex: 1;
-    padding: 1rem 0;
+    padding: 1rem 1rem;
     overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
 }
 
-.sidebar-nav::-webkit-scrollbar {
-    width: 4px;
-}
-
-.sidebar-nav::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 2px;
-}
+.sidebar-nav::-webkit-scrollbar { width: 4px; }
+.sidebar-nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+.sidebar-nav::-webkit-scrollbar-track { background: transparent; }
 
 .nav-section {
-    padding: 1rem 1.5rem 0.5rem;
+    padding: 1.5rem 1rem 0.5rem;
 }
 
 .nav-section-title {
-    font-size: 0.6875rem;
-    font-weight: 600;
+    font-size: 0.7rem;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--dark-500);
+    letter-spacing: 0.05em;
+    color: var(--theme-logo-subtitle); /* Match accent color */
+    opacity: 0.8;
 }
 
 .nav-item {
     display: flex;
     align-items: center;
-    gap: 0.875rem;
-    padding: 0.75rem 1.5rem;
-    color: var(--dark-400);
+    gap: 1rem;
+    padding: 0.85rem 1.25rem;
+    color: var(--text-inactive);
     text-decoration: none;
-    transition: all var(--transition-base);
+    transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+    border-radius: 8px; /* Slightly sharper for tech feel */
     position: relative;
-    margin: 0.125rem 0;
+    font-weight: 500;
+    overflow: hidden; /* For gradient background effects */
 }
 
-.nav-item::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 3px;
-    height: 0;
-    background: var(--gradient-primary);
-    border-radius: 0 4px 4px 0;
-    transition: height var(--transition-base);
-}
-
+/* Hover: Subtle tech gradient glow */
 .nav-item:hover {
     color: white;
-    background: rgba(255, 255, 255, 0.05);
+    background: linear-gradient(90deg, rgba(37, 99, 235, 0.15) 0%, rgba(139, 92, 246, 0.05) 100%);
+    transform: translateX(4px);
 }
 
-.nav-item:hover::before {
-    height: 60%;
-}
-
+/* Active: Thick Left Border Accent + 10% Background + Neon Glow */
 .nav-item.active {
+    background: rgba(255, 255, 255, 0.05); /* slightly lighter bg */
     color: white;
-    background: linear-gradient(90deg, rgba(20, 184, 166, 0.15) 0%, transparent 100%);
+    /* Soft glowing shadow from the left */
+    box-shadow: inset 4px 0 20px -5px var(--theme-glow);
 }
 
 .nav-item.active::before {
-    height: 100%;
-    box-shadow: 0 0 12px rgba(20, 184, 166, 0.5);
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    /* Neon gradient border */
+    background: var(--theme-neon-border);
+    border-radius: 4px;
+    box-shadow: 0 0 12px var(--theme-neon-shadow); /* Strong Pendar / Glow */
+    display: block; 
 }
 
 .nav-icon {
@@ -330,44 +409,38 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1rem;
-    transition: transform var(--transition-base);
+    font-size: 1.1rem;
+    position: relative;
+    z-index: 2;
+    transition: all 0.3s ease;
 }
 
 .nav-item:hover .nav-icon {
+    /* Glowing icon on hover */
+    filter: drop-shadow(0 0 8px var(--theme-icon-hover-glow));
+    color: var(--theme-icon-hover);
     transform: scale(1.1);
 }
 
 .nav-item.active .nav-icon {
-    color: var(--primary-400);
+    color: var(--theme-icon-active);
+    filter: drop-shadow(0 0 10px var(--theme-neon-shadow));
 }
 
 .nav-text {
-    font-size: 0.9375rem;
-    font-weight: 500;
+    font-size: 0.95rem;
+    position: relative;
+    z-index: 2;
 }
 
 /* Sidebar Footer */
 .sidebar-footer {
-    padding: 1rem 1.5rem;
-    border-top: 1px solid var(--sidebar-border);
-}
-
-.version-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.375rem 0.75rem;
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 9999px;
-    font-size: 0.75rem;
-    color: var(--dark-500);
-}
-
-/* Sidebar Logout Button */
-.sidebar-logout-form {
-    width: 100%;
-    margin-bottom: 0.75rem;
+    padding: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    background: rgba(0, 0, 0, 0.15); /* Slightly darker footer */
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
 }
 
 .sidebar-logout-btn {
@@ -376,50 +449,32 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    padding: 0.75rem 1rem;
-    background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
-    border: none;
+    padding: 0.85rem 1rem;
+    background: rgba(239, 68, 68, 0.1); /* Soft red tint */
+    border: 1px solid rgba(239, 68, 68, 0.2);
     border-radius: 10px;
-    color: white;
-    font-size: 0.875rem;
+    color: #fca5a5;
+    font-size: 0.9rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: all 0.2s;
 }
 
 .sidebar-logout-btn:hover {
-    background: linear-gradient(135deg, #b91c1c 0%, #dc2626 100%);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+    background: rgba(239, 68, 68, 0.25);
+    color: #fecaca;
+    transform: translateY(-1px);
 }
 
 /* Mobile Responsive */
 @media (max-width: 1024px) {
     .sidebar {
         transform: translateX(-100%);
+        box-shadow: 4px 0 24px rgba(0,0,0,0.3);
     }
     
     .sidebar.active {
         transform: translateX(0);
     }
-}
-
-.nav-badge {
-    background: #ef4444;
-    color: white;
-    font-size: 0.75rem;
-    font-weight: 700;
-    padding: 0.15rem 0.5rem;
-    border-radius: 9999px;
-    min-width: 20px;
-    text-align: center;
-    box-shadow: 0 2px 4px rgba(239, 68, 68, 0.4);
-    animation: pulse 2s infinite;
-}
-
-@keyframes pulse {
-    0% { transform: scale(1); }
-    50% { transform: scale(1.1); }
-    100% { transform: scale(1); }
 }
 </style>

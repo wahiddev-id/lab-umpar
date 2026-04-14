@@ -5,94 +5,197 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Kelas;
 use App\Models\PendaftaranPraktikum;
+use App\Models\PeriodePendaftaran;
+use App\Models\Peserta;
 use App\Models\Praktikum;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class PesertaController extends Controller
 {
     public function index(Request $request)
     {
-        $query = PendaftaranPraktikum::with(['user', 'peserta', 'kelas', 'praktikum', 'periode'])
-            ->where('status', 'diterima')
-            ->latest();
+        // Start querying users who have accepted practicum registrations
+        $query = \App\Models\User::whereHas('pendaftaran', function($q) use ($request) {
+            $q->where('status', 'diterima');
+            
+            // Apply filtering logic inside the whereHas so we only get users in the specific class/practicum
+            if ($request->filled('kelas_id')) {
+                $q->where('kelas_id', $request->kelas_id);
+            }
+            if ($request->filled('praktikum_id')) {
+                $q->where('praktikum_id', $request->praktikum_id);
+            }
+        });
 
-        // Filter by kelas
-        if ($request->filled('kelas_id')) {
-            $query->where('kelas_id', $request->kelas_id);
-        }
-
-        // Filter by praktikum
-        if ($request->filled('praktikum_id')) {
-            $query->where('praktikum_id', $request->praktikum_id);
-        }
-
-        // Search by name or NIM
+        // Search by name or NIM on the User table
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->whereHas('user', function ($q) use ($search) {
+            $query->where(function($q) use ($search) {
                 $q->where('nama', 'like', "%{$search}%")
                   ->orWhere('nim', 'like', "%{$search}%");
             });
         }
 
-        $peserta = $query->paginate(10)->withQueryString();
+        // Eager load the accepted registrations for the modal
+        $query->with(['pendaftaran' => function($q) {
+            $q->where('status', 'diterima')
+              ->with(['kelas', 'praktikum', 'periode', 'peserta'])
+              ->orderBy('created_at', 'desc');
+        }]);
+
+        // Eager load related peserta data for legacy actions (like edit/delete if needed)
+        $query->with('peserta');
+
+        $users = $query->paginate(10)->withQueryString();
+        
         $kelasList = Kelas::orderBy('nama_kelas')->get();
         $praktikumList = Praktikum::orderBy('praktikum_ke')->get();
 
-        return view('admin.peserta.index', compact('peserta', 'kelasList', 'praktikumList'));
+        return view('admin.peserta.index', compact('users', 'kelasList', 'praktikumList'));
     }
 
     public function create()
     {
         $kelasList = Kelas::orderBy('nama_kelas')->get();
-        return view('admin.peserta.create', compact('kelasList'));
+        // Ambil periode yang sedang aktif
+        $activePeriods = PeriodePendaftaran::where('is_aktif', true)->get();
+        
+        return view('admin.peserta.create', compact('kelasList', 'activePeriods'));
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'nim' => 'required|string|unique:peserta,nim',
+            'nim' => 'required|string',
             'nama' => 'required|string|max:255',
             'no_hp_wa' => 'nullable|string|max:20',
             'kelas_id' => 'nullable|exists:kelas,id',
+            'periode_id' => 'required|exists:periode_pendaftaran,id',
+        ], [
+            'periode_id.required' => 'Periode Pendaftaran wajib dipilih.',
         ]);
 
-        Peserta::create($validated);
+        // Cek apakah user dengan NIM ini sudah ada
+        $user = User::where('nim', $validated['nim'])->first();
+        
+        if (!$user) {
+            // Jika belum ada, buatkan User account otomatis
+            // Password default menggunakan NIM
+            $user = User::create([
+                'nim'      => $validated['nim'],
+                'nama'     => $validated['nama'],
+                'username' => strtolower(str_replace(' ', '', $validated['nama'])) . rand(10, 99), // fallback username
+                'email'    => $validated['nim'] . '@student.umpar.ac.id', // Dummy email to satisfy DB
+                'password' => Hash::make($validated['nim']),
+                'role'     => 'mahasiswa',
+                'no_hp_wa' => $validated['no_hp_wa'],
+            ]);
+        } else {
+            // Update nama & no hp jika berbeda
+            $user->update([
+                'nama' => $validated['nama'],
+                'no_hp_wa' => $validated['no_hp_wa'] ?? $user->no_hp_wa,
+            ]);
+        }
+
+        // Cek apakah ada record Peserta
+        $peserta = Peserta::where('nim', $validated['nim'])->first();
+        
+        if (!$peserta) {
+            $peserta = Peserta::create([
+                'user_id' => $user->id,
+                'nim' => $validated['nim'],
+                'nama' => $validated['nama'],
+                'no_hp_wa' => $validated['no_hp_wa'],
+                'kelas_id' => $validated['kelas_id'],
+            ]);
+        } else {
+            // Update data peserta
+            $peserta->update([
+                'nama' => $validated['nama'],
+                'no_hp_wa' => $validated['no_hp_wa'] ?? $peserta->no_hp_wa,
+                'kelas_id' => $validated['kelas_id'] ?? $peserta->kelas_id,
+            ]);
+            
+            // Jaga-jaga pastikan terhubung ke user id
+            if (!$peserta->user_id) {
+                $peserta->update(['user_id' => $user->id]);
+            }
+        }
+
+        $periode = PeriodePendaftaran::find($validated['periode_id']);
+        
+        // Resolve praktikum id based on romawi from periode
+        $mapRomawi = [
+            1 => 'I', 2 => 'II', 3 => 'III', 4 => 'IV', 5 => 'V',
+            6 => 'VI', 7 => 'VII', 8 => 'VIII'
+        ];
+        $romawi = $mapRomawi[$periode->praktikum_ke] ?? (string)$periode->praktikum_ke;
+        $praktikum = Praktikum::where('praktikum_ke', $romawi)->first();
+        $praktikumId = $praktikum ? $praktikum->id : null;
+
+        // Cek apakah sudah terdaftar di periode ini
+        $existing = PendaftaranPraktikum::where('user_id', $user->id)
+            ->where('periode_id', $periode->id)
+            ->when($praktikumId, function($q) use ($praktikumId) {
+                return $q->where('praktikum_id', $praktikumId);
+            })
+            ->first();
+
+        if ($existing) {
+            return redirect()->back()
+                ->withInput()
+                ->with('error', 'Mahasiswa tersebut sudah terdaftar pada periode praktikum yang dipilih!');
+        }
+
+        // Daftarkan ke praktikum dengan status diterima langsung
+        PendaftaranPraktikum::create([
+            'user_id' => $user->id,
+            'peserta_id' => $peserta->id,
+            'praktikum_id' => $praktikumId,
+            'kelas_id' => $validated['kelas_id'],
+            'periode_id' => $periode->id,
+            'tanggal_daftar' => now()->toDateString(),
+            'status' => 'diterima', // Langsung diterima
+        ]);
 
         return redirect()->route('admin.peserta.index')
-            ->with('success', 'Peserta berhasil ditambahkan');
+            ->with('success', 'Peserta berhasil ditambahkan dan didaftarkan ke praktikum secara otomatis. Akun login mereka (NIM) sudah siap digunakan!');
     }
 
-    public function show(Peserta $peserta)
+    public function show(Peserta $pesertum)
     {
-        $peserta->load('kelas');
-        return view('admin.peserta.show', compact('peserta'));
+        $pesertum->load('kelas');
+        return view('admin.peserta.show', ['peserta' => $pesertum]);
     }
 
-    public function edit(Peserta $peserta)
+    public function edit(Peserta $pesertum)
     {
         $kelasList = Kelas::orderBy('nama_kelas')->get();
-        return view('admin.peserta.edit', compact('peserta', 'kelasList'));
+        return view('admin.peserta.edit', ['peserta' => $pesertum, 'kelasList' => $kelasList]);
     }
 
-    public function update(Request $request, Peserta $peserta)
+    public function update(Request $request, Peserta $pesertum)
     {
         $validated = $request->validate([
-            'nim' => 'required|string|unique:peserta,nim,' . $peserta->id,
+            'nim' => 'required|string|unique:peserta,nim,' . $pesertum->id,
             'nama' => 'required|string|max:255',
             'no_hp_wa' => 'nullable|string|max:20',
             'kelas_id' => 'nullable|exists:kelas,id',
         ]);
 
-        $peserta->update($validated);
+        $pesertum->update($validated);
 
         return redirect()->route('admin.peserta.index')
             ->with('success', 'Peserta berhasil diperbarui');
     }
 
-    public function destroy(Peserta $peserta)
+    public function destroy(Peserta $pesertum)
     {
-        $peserta->delete();
+        $pesertum->delete();
 
         return redirect()->route('admin.peserta.index')
             ->with('success', 'Peserta berhasil dihapus');

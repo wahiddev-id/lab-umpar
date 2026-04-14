@@ -17,72 +17,70 @@
         <header class="header">
             {{-- Mobile: Title left --}}
             <div class="header-mobile-left">
+                <button class="menu-toggle" id="menuToggleMobile">
+                   <i class="fas fa-bars"></i>
+                </button>
                 <h1 class="mobile-title">@yield('title', 'Dashboard')</h1>
             </div>
 
-            {{-- Desktop: Full header left --}}
+            {{-- Desktop: Search & Info --}}
             <div class="header-left">
                 <button class="menu-toggle desktop-toggle" id="menuToggleDesktop">
                     <i class="fas fa-bars"></i>
                 </button>
-                <div class="page-info">
-                    <h1 class="page-title">@yield('title', 'Dashboard')</h1>
-                    <nav class="breadcrumb">
-                        <a href="{{ route('mahasiswa.dashboard') }}">
-                            <i class="fas fa-home"></i>
-                        </a>
-                        @yield('breadcrumb')
-                    </nav>
+                <div class="search-container">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" class="search-input" placeholder="Cari course, jadwal, atau instruktur...">
                 </div>
-            </div>
-
-            {{-- Mobile: Hamburger right --}}
-            <div class="header-mobile-right">
-                <button class="menu-toggle" id="menuToggle">
-                    <i class="fas fa-bars"></i>
-                </button>
             </div>
 
             {{-- Desktop: Right side --}}
             <div class="header-right">
-                {{-- Status Badge --}}
-                @if($peserta)
-                    <div class="status-badge success">
-                        <i class="fas fa-check-circle"></i>
-                        <span>Peserta Aktif</span>
-                    </div>
-                @else
-                    <div class="status-badge warning">
-                        <i class="fas fa-clock"></i>
-                        <span>Belum Terdaftar</span>
-                    </div>
+                <div class="time-remaining">
+                    <i class="fas fa-clock"></i>
+                    <span>{{ now()->format('H:i') }} WIB</span>
+                </div>
+
+                @if(!$peserta && !request()->routeIs('mahasiswa.pendaftaran.create') && !request()->routeIs('mahasiswa.pendaftaran.show'))
+                     <a href="{{ route('mahasiswa.pendaftaran.create') }}" class="btn-new-course">
+                        Praktikum Baru
+                    </a>
                 @endif
                 
                 {{-- User Menu --}}
                 <div class="user-menu">
-                    <div class="user-avatar">
-                        <span>{{ strtoupper(substr($user->nama ?? 'M', 0, 1)) }}</span>
-                    </div>
                     <div class="user-info">
                         <div class="user-name">{{ $user->nama ?? 'Mahasiswa' }}</div>
-                        <div class="user-role">NIM: {{ $user->nim ?? '' }}</div>
+                        <div class="user-role">{{ $user->nim ?? '-' }}</div>
                     </div>
-                    <div class="user-dropdown">
-                        <button class="dropdown-toggle" id="userDropdownToggle">
-                            <i class="fas fa-chevron-down"></i>
-                        </button>
-                        <div class="dropdown-menu" id="userDropdownMenu">
-                            <a href="{{ route('mahasiswa.dashboard') }}" class="dropdown-item">
-                                <i class="fas fa-user"></i> Profil Saya
-                            </a>
-                            <div class="dropdown-divider"></div>
-                            <form action="{{ route('logout') }}" method="POST">
-                                @csrf
-                                <button type="submit" class="dropdown-item logout">
-                                    <i class="fas fa-sign-out-alt"></i> Logout
-                                </button>
-                            </form>
+                    <div class="user-avatar" id="userDropdownToggle" style="cursor: pointer; position: relative;">
+                        @if($user->avatar && Storage::disk('public')->exists($user->avatar))
+                            <img src="{{ Storage::url($user->avatar) }}" alt="Avatar {{ $user->nama }}">
+                        @else
+                            <img src="https://ui-avatars.com/api/?name={{ urlencode($user->nama) }}&background=0D8ABC&color=fff" alt="User">
+                        @endif
+                    </div>
+
+                    {{-- Dropdown Menu --}}
+                    <div class="dropdown-menu" id="userDropdownMenu">
+                        <div class="dropdown-header">
+                            <strong>{{ $user->nama }}</strong>
+                            <span>{{ $user->nim }}</span>
                         </div>
+                        <div class="dropdown-divider"></div>
+                        <a href="{{ route('mahasiswa.dashboard') }}" class="dropdown-item">
+                            <i class="fas fa-home"></i> Dashboard
+                        </a>
+                        <a href="{{ route('mahasiswa.profile.edit') }}" class="dropdown-item">
+                            <i class="fas fa-cog"></i> Pengaturan
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <form method="POST" action="{{ route('logout') }}" id="logout-form" style="margin: 0;">
+                            @csrf
+                            <button type="submit" class="dropdown-item text-danger" style="width: 100%; text-align: left; background: none; border: none;">
+                                <i class="fas fa-sign-out-alt"></i> Keluar
+                            </button>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -111,19 +109,6 @@
             @yield('content')
         </div>
 
-        <!-- Premium Footer -->
-        <footer class="dashboard-footer">
-            <div class="footer-content">
-                <div class="footer-left">
-                    <span>&copy; {{ date('Y') }} Lab Praktikum UMPAR. All rights reserved.</span>
-                </div>
-                <div class="footer-right">
-                    <span class="footer-version">
-                        <i class="fas fa-code-branch"></i> v1.0.0
-                    </span>
-                </div>
-            </div>
-        </footer>
     </main>
 
     <!-- SweetAlert2 -->
@@ -200,9 +185,11 @@
 @push('styles')
 <style>
     :root {
-        --sidebar-width: 260px;
-        --header-height: 70px;
-        --primary-gradient: linear-gradient(135deg, #0d9488 0%, #06b6d4 100%);
+        --sidebar-width: 220px;
+        --header-height: 80px;
+        --primary-color: #2563eb; /* Blue 600 */
+        --sidebar-bg: #1e293b; /* Slate 800 */
+        --bg-main: #e8edf2; /* Distinct Off-White */
     }
 
     .main-content {
@@ -210,192 +197,155 @@
         min-height: 100vh;
         display: flex;
         flex-direction: column;
-        background: linear-gradient(135deg, #f0fdfa 0%, #f1f5f9 100%);
+        background: var(--bg-main);
+        font-family: 'Plus Jakarta Sans', sans-serif;
     }
 
     .content {
-        padding: 1.5rem;
+        padding: 2rem;
         flex: 1;
+        max-width: 1600px;
+        width: 100%;
+        margin: 0 auto;
     }
 
     /* Premium Header */
     .header {
         height: var(--header-height);
         background: white;
-        border-bottom: 1px solid rgba(20, 184, 166, 0.1);
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 0 1.5rem;
+        padding: 0 2rem;
         position: sticky;
         top: 0;
         z-index: 100;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        /* No shadow for cleaner look, maybe subtle border */
+        /* border-bottom: 1px solid #e5e7eb; */
     }
 
     .header-left {
         display: flex;
         align-items: center;
-        gap: 1rem;
+        gap: 2rem;
+        flex: 1;
     }
 
-    .menu-toggle {
-        display: none;
-        background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%);
-        border: 1px solid rgba(20, 184, 166, 0.2);
-        width: 40px;
-        height: 40px;
-        border-radius: 10px;
-        font-size: 1.125rem;
-        color: #0d9488;
-        cursor: pointer;
-        transition: all 0.3s ease;
+    /* Search Bar */
+    .search-container {
+        position: relative;
+        width: 100%;
+        max-width: 400px;
     }
 
-    .menu-toggle:hover {
-        background: #0d9488;
-        color: white;
+    .search-input {
+        width: 100%;
+        padding: 0.75rem 1rem 0.75rem 2.5rem;
+        border: none;
+        background: #f1f5f9;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        color: #334155;
+        transition: all 0.2s;
     }
 
-    .page-info {
-        display: flex;
-        flex-direction: column;
-        gap: 0.25rem;
+    .search-input:focus {
+        background: white;
+        box-shadow: 0 0 0 2px #e2e8f0;
+        outline: none;
     }
 
-    .page-title {
-        font-size: 1.375rem;
-        font-weight: 700;
-        color: #0f172a;
-        line-height: 1.2;
+    .search-icon {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
     }
 
-    .breadcrumb {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        font-size: 0.8125rem;
-        color: #64748b;
-    }
-
-    .breadcrumb a {
-        color: #0d9488;
-        text-decoration: none;
-        transition: color 0.2s;
-    }
-
-    .breadcrumb a:hover {
-        color: #0f766e;
-    }
+    .page-info { display: none; } /* Hide old breadcrumb for cleaner look */
 
     .header-right {
         display: flex;
         align-items: center;
-        gap: 1rem;
+        gap: 1.5rem;
     }
 
-    /* Status Badge */
-    .status-badge {
+    .time-remaining {
         display: flex;
         align-items: center;
         gap: 0.5rem;
-        padding: 0.5rem 1rem;
-        border-radius: 9999px;
-        font-size: 0.8125rem;
+        color: #64748b;
+        font-size: 0.875rem;
         font-weight: 500;
+        background: #f8fafc;
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
     }
 
-    .status-badge.success {
-        background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
-        border: 1px solid rgba(34, 197, 94, 0.3);
-        color: #16a34a;
+    .btn-new-course {
+        background: #1e40af;
+        color: white;
+        padding: 0.6rem 1.25rem;
+        border-radius: 10px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-decoration: none;
+        box-shadow: 0 4px 12px rgba(30, 64, 175, 0.2);
+        transition: .2s;
+    }
+    
+    .btn-new-course:hover {
+        background: #1e3a8a;
+        transform: translateY(-1px);
     }
 
-    .status-badge.warning {
-        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
-        border: 1px solid rgba(245, 158, 11, 0.3);
-        color: #d97706;
-    }
-
-    /* User Menu */
+    /* User Menu & Avatar */
     .user-menu {
+        border: none;
+        background: none;
+        padding: 0;
+        box-shadow: none;
         display: flex;
         align-items: center;
         gap: 0.75rem;
-        padding: 0.5rem 0.75rem 0.5rem 0.5rem;
-        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-        border: 1px solid #e2e8f0;
-        border-radius: 50px;
-        position: relative;
-        transition: all 0.3s ease;
     }
-
-    .user-menu:hover {
-        border-color: rgba(20, 184, 166, 0.3);
-        box-shadow: 0 4px 12px rgba(20, 184, 166, 0.1);
-    }
+    
+    .user-menu:hover { box-shadow: none; }
 
     .user-avatar {
-        width: 40px;
-        height: 40px;
-        background: var(--primary-gradient);
+        width: 45px;
+        height: 45px;
         border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: white;
-        font-weight: 700;
-        font-size: 1rem;
-        box-shadow: 0 4px 12px rgba(13, 148, 136, 0.3);
+        background: #e2e8f0;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+    .user-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
     }
 
-    .user-info {
-        text-align: left;
-    }
-
-    .user-name {
-        font-weight: 600;
-        font-size: 0.875rem;
-        color: #0f172a;
-        line-height: 1.2;
-    }
-
-    .user-role {
-        font-size: 0.75rem;
-        color: #64748b;
-    }
-
-    .dropdown-toggle {
-        background: none;
-        border: none;
-        color: #94a3b8;
-        cursor: pointer;
-        padding: 0.25rem;
-        transition: color 0.2s;
-    }
-
-    .dropdown-toggle:hover {
-        color: #0d9488;
-    }
-
-    .user-dropdown {
+    .user-menu {
         position: relative;
     }
 
+    /* Dropdown Styles */
     .dropdown-menu {
         position: absolute;
-        top: calc(100% + 0.5rem);
+        top: 110%;
         right: 0;
         background: white;
         border-radius: 12px;
-        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
-        min-width: 200px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        width: 220px;
+        border: 1px solid #f1f5f9;
         opacity: 0;
         visibility: hidden;
-        transform: translateY(-10px);
-        transition: all 0.3s ease;
+        transform: translateY(10px);
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
         z-index: 1000;
-        overflow: hidden;
     }
 
     .dropdown-menu.show {
@@ -404,179 +354,112 @@
         transform: translateY(0);
     }
 
+    .dropdown-header {
+        padding: 1rem 1.25rem;
+        background: #f8fafc;
+        border-radius: 12px 12px 0 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .dropdown-header strong {
+        display: block;
+        color: #0f172a;
+        font-size: 0.9rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .dropdown-header span {
+        display: block;
+        color: #64748b;
+        font-size: 0.75rem;
+        margin-top: 0.1rem;
+    }
+
     .dropdown-item {
         display: flex;
         align-items: center;
         gap: 0.75rem;
-        padding: 0.75rem 1rem;
+        padding: 0.75rem 1.25rem;
         color: #475569;
         text-decoration: none;
-        font-size: 0.875rem;
+        font-size: 0.85rem;
+        font-weight: 500;
         transition: all 0.2s;
-        border: none;
-        background: none;
-        width: 100%;
-        cursor: pointer;
     }
 
     .dropdown-item:hover {
-        background: #f0fdfa;
-        color: #0d9488;
+        background: #f8fafc;
+        color: #2563eb;
     }
 
-    .dropdown-item.logout {
+    .dropdown-item i {
+        font-size: 1rem;
+        width: 1.2rem;
+        text-align: center;
+        color: #94a3b8;
+        transition: color 0.2s;
+    }
+
+    .dropdown-item:hover i {
+        color: #2563eb;
+    }
+
+    .dropdown-item.text-danger {
+        color: #ef4444;
+    }
+
+    .dropdown-item.text-danger:hover {
+        background: #fef2f2;
         color: #dc2626;
     }
 
-    .dropdown-item.logout:hover {
-        background: #fef2f2;
+    .dropdown-item.text-danger i {
+        color: #f87171;
+    }
+
+    .dropdown-item.text-danger:hover i {
         color: #dc2626;
     }
 
     .dropdown-divider {
         height: 1px;
-        background: #e2e8f0;
-        margin: 0.25rem 0;
-    }
-
-    /* Overlay */
-    .overlay {
-        display: none;
-        position: fixed;
-        inset: 0;
-        background: rgba(15, 23, 42, 0.5);
-        backdrop-filter: blur(4px);
-        z-index: 999;
-        transition: all 0.3s ease;
-    }
-
-    .overlay.active {
-        display: block;
-    }
-
-    /* Premium Footer */
-    .dashboard-footer {
-        background: white;
-        border-top: 1px solid rgba(20, 184, 166, 0.1);
-        padding: 1rem 1.5rem;
-        margin-top: auto;
-    }
-
-    .footer-content {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-    }
-
-    .footer-left {
-        font-size: 0.8125rem;
-        color: #64748b;
-    }
-
-    .footer-right {
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-    }
-
-    .footer-version {
-        display: flex;
-        align-items: center;
-        gap: 0.375rem;
-        font-size: 0.75rem;
-        color: #94a3b8;
-        padding: 0.25rem 0.75rem;
         background: #f1f5f9;
-        border-radius: 9999px;
+        margin: 0.25rem 0;
+    }    
+    .user-info { 
+        margin-right: 0; 
+        text-align: right;
     }
+    .user-name { font-size: 0.95rem; font-weight: 700; color: #1e293b; }
+    .user-role { font-size: 0.8rem; color: #64748b; }
+
 
     /* Mobile Responsive */
     /* Hide mobile elements by default (desktop) */
     .header-mobile-left,
-    .header-mobile-center {
-        display: none;
-    }
-
-    .menu-toggle {
-        display: none;
-    }
-
-    .desktop-toggle {
-        display: none;
-    }
+    .header-mobile-center { display: none; }
+    .menu-toggle { display: none; }
+    .desktop-toggle { display: none; }
 
     @media (max-width: 1024px) {
-        .main-content {
-            margin-left: 0;
-        }
-
-        /* Show desktop toggle on tablet */
-        .desktop-toggle {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .status-badge {
-            display: none;
-        }
-
-        .user-info {
-            display: none;
-        }
+        :root { --sidebar-width: 0px; }
+        .main-content { margin-left: 0; }
+        .desktop-toggle { display: flex; margin-right: 1rem; }
+        .search-container { display: none; } /* Hide search on tablet for space */
     }
 
     @media (max-width: 768px) {
-        /* Hide desktop header elements */
-        .header-left,
-        .header-right {
-            display: none !important;
-        }
-
-        /* Show mobile header elements */
-        .header-mobile-left,
-        .header-mobile-right {
-            display: flex;
-        }
-
-        .header-mobile-left {
-            flex: 1;
-            align-items: center;
-        }
-
-        .header-mobile-right {
-            flex: 0;
-        }
-
-        .header-mobile-right .menu-toggle {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .mobile-title {
-            font-size: 1.125rem;
-            font-weight: 600;
-            color: #0f172a;
-            margin: 0;
-        }
-
-        .header {
-            padding: 0 1rem;
-            gap: 1rem;
-        }
+        .header-left, .header-right { display: none !important; }
+        .header-mobile-left, .header-mobile-right { display: flex; }
+        .header-mobile-left { flex: 1; align-items: center; }
+        .header-mobile-right { flex: 0; }
+        .header-mobile-right .menu-toggle { display: flex; align-items: center; justify-content: center; }
+        .mobile-title { font-size: 1.125rem; font-weight: 600; color: #0f172a; margin: 0; }
+        .header { padding: 0 1rem; gap: 1rem; }
+        .content { padding: 1rem; }
     }
 
-    @media (max-width: 480px) {
-        .content {
-            padding: 1rem;
-        }
-
-        .footer-content {
-            flex-direction: column;
-            gap: 0.5rem;
-            text-align: center;
-        }
-    }
 </style>
 @endpush

@@ -41,6 +41,9 @@ class ModulController extends Controller
             return back()->with('error', 'File tidak ditemukan di server.');
         }
 
+        // Increment download count
+        $modul->increment('download_count');
+
         return Storage::disk('public')->download($modul->file_path, $modul->file_name);
     }
 }

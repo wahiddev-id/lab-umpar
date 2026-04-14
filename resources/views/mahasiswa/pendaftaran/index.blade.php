@@ -8,492 +8,509 @@
 @endsection
 
 @section('content')
-{{-- Page Header --}}
-<div class="page-header">
-    <div class="header-content">
-        <div class="header-info">
-            <h2 class="header-title">
-                <i class="fas fa-file-alt"></i>
-                Pendaftaran Praktikum
-            </h2>
-            <p class="header-subtitle">Kelola pendaftaran praktikum Anda</p>
+<div class="eduwave-pendaftaran">
+    
+    {{-- ====== HEADER BANNER ====== --}}
+    <div class="page-header-banner">
+        <div class="banner-content">
+            <div class="banner-badge">
+                <i class="fas fa-file-alt"></i> Pendaftaran
+            </div>
+            <h1>Kelola Pendaftaran Praktikum</h1>
+            <p>Pantau status, jadwal, dan riwayat pendaftaran praktikum Anda dengan mudah dan cepat.</p>
         </div>
-        <a href="{{ route('mahasiswa.pendaftaran.create') }}" class="btn btn-primary">
-            <i class="fas fa-plus"></i>
-            Daftar Baru
-        </a>
+        <div class="banner-action">
+            <a href="{{ route('mahasiswa.pendaftaran.create') }}" class="btn-primary-glow">
+                <i class="fas fa-plus-circle"></i> Daftar Baru
+            </a>
+        </div>
     </div>
-</div>
 
-{{-- Stats Cards --}}
-<div class="stats-row">
-    <div class="mini-stat">
-        <div class="mini-stat-icon total">
-            <i class="fas fa-file-alt"></i>
+    {{-- ====== KARTU STATISTIK ====== --}}
+    <div class="stat-pills mb-4">
+        <div class="stat-pill pill-blue">
+            <div class="pill-content">
+                <span class="pill-val">{{ $pendaftaran->total() }}</span>
+                <span class="pill-label">Total Pendaftaran</span>
+            </div>
+            <i class="fas fa-file-signature watermark-icon"></i>
         </div>
-        <div class="mini-stat-info">
-            <span class="mini-stat-value">{{ $pendaftaran->total() }}</span>
-            <span class="mini-stat-label">Total</span>
+        <div class="stat-pill pill-green">
+            <div class="pill-content">
+                <span class="pill-val">{{ $pendaftaran->where('status', 'diterima')->count() }}</span>
+                <span class="pill-label">Diterima</span>
+            </div>
+            <i class="fas fa-check-circle watermark-icon"></i>
         </div>
-    </div>
-    <div class="mini-stat">
-        <div class="mini-stat-icon success">
-            <i class="fas fa-check-circle"></i>
+        <div class="stat-pill pill-amber">
+            <div class="pill-content">
+                <span class="pill-val">{{ $pendaftaran->where('status', 'pending')->count() }}</span>
+                <span class="pill-label">Pending</span>
+            </div>
+            <i class="fas fa-clock watermark-icon"></i>
         </div>
-        <div class="mini-stat-info">
-            <span class="mini-stat-value">{{ $pendaftaran->where('status', 'diterima')->count() }}</span>
-            <span class="mini-stat-label">Diterima</span>
-        </div>
-    </div>
-    <div class="mini-stat">
-        <div class="mini-stat-icon warning">
-            <i class="fas fa-clock"></i>
-        </div>
-        <div class="mini-stat-info">
-            <span class="mini-stat-value">{{ $pendaftaran->where('status', 'pending')->count() }}</span>
-            <span class="mini-stat-label">Pending</span>
-        </div>
-    </div>
-    <div class="mini-stat">
-        <div class="mini-stat-icon danger">
-            <i class="fas fa-times-circle"></i>
-        </div>
-        <div class="mini-stat-info">
-            <span class="mini-stat-value">{{ $pendaftaran->where('status', 'ditolak')->count() }}</span>
-            <span class="mini-stat-label">Ditolak</span>
+        <div class="stat-pill pill-red">
+            <div class="pill-content">
+                <span class="pill-val">{{ $pendaftaran->where('status', 'ditolak')->count() }}</span>
+                <span class="pill-label">Ditolak</span>
+            </div>
+            <i class="fas fa-times-circle watermark-icon"></i>
         </div>
     </div>
-</div>
 
-{{-- Pendaftaran List --}}
-<div class="card">
-    <div class="card-header">
-        <h3 class="card-title">
-            <i class="fas fa-list"></i>
-            Daftar Pendaftaran
-        </h3>
-    </div>
-    <div class="card-body">
-        @if($pendaftaran->count() > 0)
-        <div class="pendaftaran-list">
-            @foreach($pendaftaran as $p)
-            <div class="pendaftaran-item">
-                <div class="pendaftaran-icon">
-                    <i class="fas fa-book"></i>
-                </div>
-                <div class="pendaftaran-content">
-                    <div class="pendaftaran-main">
-                        <h4 class="pendaftaran-title">{{ $p->praktikum->nama_praktikum ?? '-' }}</h4>
-                        <div class="pendaftaran-meta">
-                            <span><i class="fas fa-layer-group"></i> {{ $p->kelas->nama_kelas ?? '-' }}</span>
-                            <span><i class="fas fa-calendar"></i> {{ $p->periode->nama_periode ?? '-' }}</span>
-                            <span><i class="fas fa-clock"></i> {{ $p->created_at->format('d M Y') }}</span>
+    {{-- ====== DAFTAR PENDAFTARAN ====== --}}
+    <div class="section-card">
+        <div class="section-header">
+            <h3><i class="fas fa-list"></i> Daftar Pendaftaran</h3>
+        </div>
+
+        <div class="learning-list">
+            @if($pendaftaran->count() > 0)
+                @foreach($pendaftaran as $p)
+                <div class="learning-item">
+                    @php
+                        $badges = [
+                            'diterima' => ['bg' => '#ecfdf5', 'color' => '#059669', 'icon' => 'check-circle', 'text' => 'Diterima'],
+                            'pending'  => ['bg' => '#fffbeb', 'color' => '#d97706', 'icon' => 'clock', 'text' => 'Pending'],
+                            'ditolak'  => ['bg' => '#fef2f2', 'color' => '#ef4444', 'icon' => 'times-circle', 'text' => 'Ditolak'],
+                        ];
+                        $b = $badges[$p->status] ?? ['bg' => '#f1f5f9', 'color' => '#64748b', 'icon' => 'info-circle', 'text' => ucfirst($p->status)];
+                        
+                        $iconColors = [
+                            0 => ['bg' => '#eff6ff', 'color' => '#2563eb'],
+                            1 => ['bg' => '#ecfdf5', 'color' => '#059669'],
+                            2 => ['bg' => '#fef3c7', 'color' => '#d97706'],
+                            3 => ['bg' => '#fce7f3', 'color' => '#db2777'],
+                            4 => ['bg' => '#f3e8ff', 'color' => '#9333ea'],
+                        ];
+                        $ic = $iconColors[$loop->index % 5];
+                    @endphp
+
+                    <div class="learning-icon" style="background: {{ $ic['bg'] }}; color: {{ $ic['color'] }};">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                    
+                    <div class="learning-info">
+                        <h4>{{ $p->praktikum->nama_praktikum ?? '-' }}</h4>
+                        <p>{{ $p->kelas->nama_kelas ?? '-' }} • TA {{ $p->periode->tahun_akademik ?? '-' }} (Sem. {{ ucfirst($p->periode->semester ?? '') }})</p>
+                        <div class="learning-meta">
+                            <span class="meta-tag"><i class="fas fa-calendar-alt"></i> {{ $p->created_at->format('d M Y') }}</span>
+                            <span class="status-badge" style="background: {{ $b['bg'] }}; color: {{ $b['color'] }};">
+                                <i class="fas fa-{{ $b['icon'] }}"></i> {{ $b['text'] }}
+                            </span>
                         </div>
                     </div>
-                    <div class="pendaftaran-actions">
-                        @switch($p->status)
-                            @case('pending')
-                                <span class="badge badge-warning">
-                                    <i class="fas fa-hourglass-half"></i> Pending
-                                </span>
-                                @break
-                            @case('diterima')
-                                <span class="badge badge-success">
-                                    <i class="fas fa-check"></i> Diterima
-                                </span>
-                                @break
-                            @case('ditolak')
-                                <span class="badge badge-danger">
-                                    <i class="fas fa-times"></i> Ditolak
-                                </span>
-                                @break
-                        @endswitch
-                        <a href="{{ route('mahasiswa.pendaftaran.show', $p) }}" class="btn btn-sm btn-secondary">
-                            <i class="fas fa-eye"></i>
-                            Detail
+
+                    <div class="learning-action">
+                        <a href="{{ route('mahasiswa.pendaftaran.show', $p) }}" class="btn-detail">
+                            <i class="fas fa-arrow-right"></i> Detail
                         </a>
                     </div>
                 </div>
-            </div>
-            @endforeach
+                @endforeach
+                
+                <div class="pagination-container">
+                    {{ $pendaftaran->links() }}
+                </div>
+            @else
+                <div class="empty-state">
+                    <div class="empty-illustration">
+                        <i class="fas fa-flask"></i>
+                    </div>
+                    <h4>Belum Ada Pendaftaran</h4>
+                    <p>Anda belum mendaftar praktikum apapun. Yuk daftar sekarang!</p>
+                    <a href="{{ route('mahasiswa.pendaftaran.create') }}" class="btn-primary-glow" style="display: inline-flex; margin-top: 1rem;">
+                        <i class="fas fa-plus"></i> Daftar Praktikum
+                    </a>
+                </div>
+            @endif
         </div>
-        
-        {{-- Pagination --}}
-        <div class="pagination-wrapper">
-            {{ $pendaftaran->links() }}
-        </div>
-        @else
-        <div class="empty-state">
-            <i class="fas fa-inbox"></i>
-            <h4>Belum Ada Pendaftaran</h4>
-            <p>Anda belum mendaftar praktikum apapun.</p>
-            <a href="{{ route('mahasiswa.pendaftaran.create') }}" class="btn btn-primary">
-                <i class="fas fa-plus"></i>
-                Daftar Sekarang
-            </a>
-        </div>
-        @endif
     </div>
 </div>
 @endsection
 
 @push('styles')
 <style>
-/* =====================================================
-   PENDAFTARAN PAGE STYLES
-   ===================================================== */
-
-/* Page Header */
-.page-header {
-    margin-bottom: 1.5rem;
+/* ===================================
+   EDUWAVE-STYLE PENDAFTARAN
+   =================================== */
+.eduwave-pendaftaran {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: #1e293b;
+    max-width: 1200px;
+    margin: 0 auto;
 }
 
-.header-content {
+/* -------- BANNER HEADER HALAMAN -------- */
+.page-header-banner {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    border-radius: 24px;
+    padding: 2.5rem 3rem;
     display: flex;
-    align-items: center;
     justify-content: space-between;
-    background: white;
-    padding: 1.5rem;
-    border-radius: 16px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-}
-
-.header-title {
-    display: flex;
     align-items: center;
-    gap: 0.75rem;
-    font-size: 1.375rem;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #2563eb;
+    margin-bottom: 2rem;
+    box-shadow: 0 10px 30px rgba(37, 99, 235, 0.15);
+}
+
+.page-header-banner::before {
+    content: '';
+    position: absolute;
+    top: -100px;
+    right: -50px;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+    border-radius: 50%;
+}
+
+.banner-content {
+    position: relative;
+    z-index: 2;
+    color: white;
+    max-width: 65%;
+}
+
+.banner-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    padding: 0.4rem 1.2rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
     font-weight: 700;
-    color: #0f172a;
-    margin-bottom: 0.25rem;
+    margin-bottom: 1.25rem;
+    backdrop-filter: blur(4px);
 }
 
-.header-title i {
-    color: #0d9488;
+.banner-content h1 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    margin: 0 0 0.5rem;
+    line-height: 1.3;
 }
 
-.header-subtitle {
-    color: #64748b;
-    font-size: 0.875rem;
+.banner-content p {
+    font-size: 1rem;
+    opacity: 0.9;
+    margin: 0;
+    line-height: 1.5;
 }
 
-/* Stats Row */
-.stats-row {
+.banner-action {
+    position: relative;
+    z-index: 2;
+}
+
+.btn-primary-glow {
+    background: white;
+    color: #2563eb;
+    padding: 0.8rem 1.75rem;
+    border-radius: 14px;
+    font-weight: 700;
+    font-size: 1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 15px rgba(255, 255, 255, 0.2);
+    border: 1px solid transparent;
+}
+
+.btn-primary-glow:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(255, 255, 255, 0.3);
+    color: #1d4ed8;
+}
+
+/* -------- KARTU STATISTIK -------- */
+.mb-4 { margin-bottom: 1.5rem; }
+
+.stat-pills {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 1rem;
-    margin-bottom: 1.5rem;
+    gap: 1.25rem;
 }
 
-.mini-stat {
+.stat-pill {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: 1rem;
-    background: white;
-    padding: 1rem 1.25rem;
-    border-radius: 12px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-}
-
-.mini-stat-icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.125rem;
-}
-
-.mini-stat-icon.total {
-    background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
-    color: white;
-}
-
-.mini-stat-icon.success {
-    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
-    color: white;
-}
-
-.mini-stat-icon.warning {
-    background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
-    color: white;
-}
-
-.mini-stat-icon.danger {
-    background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
-    color: white;
-}
-
-.mini-stat-info {
-    display: flex;
-    flex-direction: column;
-}
-
-.mini-stat-value {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: #0f172a;
-    line-height: 1;
-}
-
-.mini-stat-label {
-    font-size: 0.75rem;
-    color: #64748b;
-    font-weight: 500;
-}
-
-/* Card */
-.card {
-    background: white;
+    justify-content: flex-start;
+    padding: 1.25rem 1.75rem;
     border-radius: 16px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    color: white;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
     overflow: hidden;
+    min-height: 100px;
 }
 
-.card-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 1.25rem 1.5rem;
-    border-bottom: 1px solid #f1f5f9;
-    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+.stat-pill:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
 }
 
-.card-title {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 1rem;
-    font-weight: 600;
-    color: #0f172a;
-}
-
-.card-title i {
-    color: #0d9488;
-}
-
-.card-body {
-    padding: 1.5rem;
-}
-
-/* Pendaftaran List */
-.pendaftaran-list {
+.pill-content {
+    position: relative;
+    z-index: 2;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
 }
 
-.pendaftaran-item {
+.watermark-icon {
+    position: absolute;
+    right: -10px;
+    bottom: -15px;
+    font-size: 5.5rem;
+    color: white;
+    opacity: 0.15;
+    z-index: 1;
+    transform: rotate(-10deg);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.stat-pill:hover .watermark-icon {
+    transform: scale(1.1) rotate(-5deg);
+    opacity: 0.2;
+}
+
+.pill-val { font-weight: 800; font-size: 2.2rem; line-height: 1; margin-bottom: 0.15rem; display: block; color: #ffffff; }
+.pill-label { color: rgba(255, 255, 255, 0.9); font-weight: 600; font-size: 0.85rem; display: block; text-transform: uppercase; letter-spacing: 0.03em;}
+
+.pill-blue { background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%); }
+.pill-green { background: linear-gradient(135deg, #047857 0%, #10b981 100%); }
+.pill-amber { background: linear-gradient(135deg, #d97706 0%, #fbbf24 100%); }
+.pill-red { background: linear-gradient(135deg, #b91c1c 0%, #ef4444 100%); }
+
+/* -------- BAGIAN KARTU DAFTAR -------- */
+.section-card {
+    background: white;
+    border-radius: 24px;
+    padding: 1.75rem 2rem;
+    border: 1px solid #f8fafc;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+}
+
+.section-header {
     display: flex;
-    gap: 1rem;
-    padding: 1.25rem;
-    background: #f8fafc;
-    border-radius: 12px;
-    border: 1px solid #e2e8f0;
-    transition: all 0.3s ease;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #f1f5f9;
 }
 
-.pendaftaran-item:hover {
-    border-color: rgba(13, 148, 136, 0.3);
-    box-shadow: 0 4px 12px rgba(13, 148, 136, 0.1);
+.section-header h3 {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
 }
 
-.pendaftaran-icon {
-    width: 48px;
-    height: 48px;
-    background: linear-gradient(135deg, #0d9488 0%, #06b6d4 100%);
+.section-header h3 i {
+    color: #3b82f6;
+}
+
+/* -------- DAFTAR ITEM PENDAFTARAN -------- */
+.learning-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+.learning-item {
+    padding: 1.25rem 0;
+    border-bottom: 1px solid #f1f5f9;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    transition: all 0.2s;
+}
+
+.learning-item:last-child { border-bottom: none; }
+
+.learning-item:hover {
+    background: #f8fafc; /* Efek hover background yang halus */
+    margin: 0 -2rem;
+    padding-left: 2rem;
+    padding-right: 2rem;
     border-radius: 12px;
+}
+
+.learning-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 16px;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: white;
-    font-size: 1.25rem;
+    font-size: 1.6rem;
     flex-shrink: 0;
 }
 
-.pendaftaran-content {
+.learning-info {
     flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
+    min-width: 0;
 }
 
-.pendaftaran-title {
-    font-size: 1rem;
-    font-weight: 600;
+.learning-info h4 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin: 0 0 0.3rem;
     color: #0f172a;
-    margin-bottom: 0.5rem;
 }
 
-.pendaftaran-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    font-size: 0.8125rem;
+.learning-info p {
+    font-size: 0.88rem;
     color: #64748b;
+    margin: 0 0 0.6rem;
+    font-weight: 500;
 }
 
-.pendaftaran-meta span {
+.learning-meta {
     display: flex;
+    gap: 0.85rem;
     align-items: center;
-    gap: 0.375rem;
+    flex-wrap: wrap;
 }
 
-.pendaftaran-meta i {
-    color: #94a3b8;
-}
-
-.pendaftaran-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    flex-shrink: 0;
-}
-
-/* Badge */
-.badge {
+.meta-tag {
+    font-size: 0.78rem;
+    color: #64748b;
+    font-weight: 600;
     display: inline-flex;
     align-items: center;
-    gap: 0.375rem;
-    padding: 0.5rem 0.875rem;
-    border-radius: 9999px;
-    font-size: 0.75rem;
-    font-weight: 600;
+    gap: 0.35rem;
+    background: #f1f5f9;
+    padding: 0.3rem 0.7rem;
+    border-radius: 8px;
 }
 
-.badge-success {
-    background: rgba(16, 185, 129, 0.1);
-    color: #059669;
+.status-badge {
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 8px;
 }
 
-.badge-warning {
-    background: rgba(245, 158, 11, 0.1);
-    color: #d97706;
-}
-
-.badge-danger {
-    background: rgba(239, 68, 68, 0.1);
-    color: #dc2626;
-}
-
-/* Button */
-.btn {
+.btn-detail {
+    background: #eff6ff;
+    color: #2563eb; /* Biru Utama (Sama dengan pill-blue text) */
+    border: 1px solid #bfdbfe;
+    padding: 0.6rem 1.1rem;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    font-weight: 800; /* Ditebalkan sedikit agar menonjol */
+    text-decoration: none;
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.625rem 1.25rem;
-    border-radius: 10px;
-    font-size: 0.875rem;
-    font-weight: 500;
-    text-decoration: none;
-    transition: all 0.2s ease;
-    border: none;
-    cursor: pointer;
+    transition: all 0.2s;
 }
 
-.btn-sm {
-    padding: 0.5rem 0.875rem;
-    font-size: 0.8125rem;
+.btn-detail:hover {
+    background: #dbeafe; /* Biru lebih gelap saat dihover */
+    border-color: #93c5fd;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.1);
 }
 
-.btn-primary {
-    background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
-    color: white;
-    box-shadow: 0 4px 12px rgba(13, 148, 136, 0.3);
-}
-
-.btn-primary:hover {
-    box-shadow: 0 6px 20px rgba(13, 148, 136, 0.4);
-    transform: translateY(-2px);
-}
-
-.btn-secondary {
-    background: white;
-    color: #475569;
-    border: 1px solid #e2e8f0;
-}
-
-.btn-secondary:hover {
-    background: #f1f5f9;
-    border-color: #0d9488;
-    color: #0d9488;
-}
-
-/* Empty State */
+/* -------- KEADAAN KOSONG (EMPTY STATE) -------- */
 .empty-state {
     text-align: center;
-    padding: 3rem;
+    padding: 4rem 1rem;
 }
 
-.empty-state i {
-    font-size: 4rem;
-    color: #cbd5e1;
-    margin-bottom: 1rem;
+.empty-illustration {
+    width: 90px;
+    height: 90px;
+    margin: 0 auto 1.5rem;
+    background: #eff6ff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.8rem;
+    color: #3b82f6;
 }
 
 .empty-state h4 {
-    font-size: 1.25rem;
-    font-weight: 600;
+    font-size: 1.35rem;
+    font-weight: 800;
     color: #0f172a;
     margin-bottom: 0.5rem;
 }
 
 .empty-state p {
     color: #64748b;
-    margin-bottom: 1.5rem;
+    font-size: 1rem;
+    margin-bottom: 0;
+    font-weight: 500;
 }
 
-/* Pagination */
-.pagination-wrapper {
-    margin-top: 1.5rem;
+.empty-state .btn-primary-glow {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    color: white;
+}
+
+.empty-state .btn-primary-glow:hover {
+    box-shadow: 0 8px 25px rgba(37, 99, 235, 0.25);
+    color: white;
+}
+
+/* -------- PAGINASI -------- */
+.pagination-container {
+    margin-top: 2rem;
     display: flex;
     justify-content: center;
 }
 
-/* Responsive */
+.pagination-container nav {
+    background: white;
+}
+
+/* -------- DESAIN RESPONSIF -------- */
+@media (max-width: 992px) {
+    .stat-pills { grid-template-columns: repeat(2, 1fr); }
+}
+
 @media (max-width: 768px) {
-    .header-content {
-        flex-direction: column;
-        gap: 1rem;
-        align-items: flex-start;
-    }
-    
-    .stats-row {
-        grid-template-columns: repeat(2, 1fr);
-    }
-    
-    .pendaftaran-item {
-        flex-direction: column;
-    }
-    
-    .pendaftaran-content {
+    .page-header-banner {
         flex-direction: column;
         align-items: flex-start;
+        gap: 1.75rem;
+        padding: 2rem;
+    }
+    .banner-content { max-width: 100%; }
+
+    .learning-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.25rem;
+        padding: 1.5rem 0;
     }
     
-    .pendaftaran-actions {
-        width: 100%;
-        justify-content: flex-start;
-        padding-top: 0.75rem;
-        border-top: 1px solid #e2e8f0;
-    }
+    .learning-action { width: 100%; }
+    .btn-detail { width: 100%; justify-content: center; }
 }
 
 @media (max-width: 480px) {
-    .stats-row {
-        grid-template-columns: 1fr 1fr;
-        gap: 0.75rem;
-    }
-    
-    .mini-stat {
-        padding: 0.875rem;
-    }
-    
-    .mini-stat-value {
-        font-size: 1.25rem;
-    }
+    .stat-pills { grid-template-columns: 1fr; }
+    .page-header-banner { padding: 1.5rem; }
 }
 </style>
 @endpush
+

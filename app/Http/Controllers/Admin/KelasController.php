@@ -8,9 +8,18 @@ use Illuminate\Http\Request;
 
 class KelasController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $kelas = Kelas::latest()->paginate(10);
+        $query = Kelas::query();
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where('nama_kelas', 'like', "%{$search}%")
+                  ->orWhere('kode_kelas', 'like', "%{$search}%");
+        }
+
+        $kelas = $query->orderBy('nama_kelas', 'asc')->paginate(10)->withQueryString();
+
         return view('admin.kelas.index', compact('kelas'));
     }
 

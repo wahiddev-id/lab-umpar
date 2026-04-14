@@ -37,3 +37,7 @@ Route::get('/kartu-kontrol/{pendaftaran}/{jadwal}/pdf', [Mahasiswa\KartuKontrolC
 // Sertifikat
 Route::get('/sertifikat', [Mahasiswa\SertifikatController::class, 'index'])->name('sertifikat.index');
 Route::get('/sertifikat/{id}/print', [Mahasiswa\SertifikatController::class, 'print'])->name('sertifikat.print');
+
+// Profil Pengguna
+Route::get('/profile', [Mahasiswa\ProfileController::class, 'edit'])->name('profile.edit');
+Route::put('/profile', [Mahasiswa\ProfileController::class, 'update'])->name('profile.update');

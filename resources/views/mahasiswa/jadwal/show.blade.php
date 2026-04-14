@@ -1,6 +1,6 @@
 @extends('layouts.mahasiswa')
 
-@section('title', 'Detail Jadwal')
+@section('title', 'Detail Jadwal Praktikum')
 
 @section('breadcrumb')
     <span>/</span>
@@ -10,215 +10,206 @@
 @endsection
 
 @section('content')
-<div class="detail-container">
-    {{-- Jadwal Header Card --}}
-    <div class="jadwal-detail-header">
-        <div class="header-bg"></div>
-        <div class="header-content">
-            <div class="header-icon">
-                <i class="fas fa-flask"></i>
+<div class="jadwal-detail-wrapper">
+    {{-- Banner Utama --}}
+    <div class="page-header-banner">
+        <div class="banner-bg"></div>
+        <div class="banner-content">
+            <div class="banner-left">
+                <div class="banner-icon-box">
+                    <i class="fas fa-flask"></i>
+                </div>
+                <div class="banner-text">
+                    <h1>{{ $jadwal->mata_kuliah ?? '-' }}</h1>
+                    <p>{{ $jadwal->praktikum->nama_praktikum ?? '-' }} <span class="dot-divider">•</span> Kelas {{ $jadwal->kelas->nama_kelas ?? '-' }}</p>
+                </div>
             </div>
-            <div class="header-info">
-                <h2>{{ $jadwal->praktikum->nama_praktikum ?? '-' }}</h2>
-                <p>{{ $jadwal->kelas->nama_kelas ?? '-' }}</p>
-            </div>
-            <div class="header-badge">
-                <i class="fas fa-check-circle"></i>
-                Aktif
-            </div>
-        </div>
-    </div>
-
-    {{-- Info Cards Row --}}
-    <div class="info-cards-row">
-        <div class="info-card">
-            <div class="info-card-icon">
-                <i class="fas fa-calendar-day"></i>
-            </div>
-            <div class="info-card-content">
-                <span class="info-label">Hari</span>
-                <span class="info-value">{{ $jadwal->hari }}</span>
-            </div>
-        </div>
-        <div class="info-card">
-            <div class="info-card-icon">
-                <i class="fas fa-clock"></i>
-            </div>
-            <div class="info-card-content">
-                <span class="info-label">Waktu</span>
-                <span class="info-value">{{ $jadwal->jam_mulai }} - {{ $jadwal->jam_selesai }}</span>
-            </div>
-        </div>
-        <div class="info-card">
-            <div class="info-card-icon">
-                <i class="fas fa-door-open"></i>
-            </div>
-            <div class="info-card-content">
-                <span class="info-label">Ruangan</span>
-                <span class="info-value">{{ $jadwal->ruangan->nama_ruangan ?? '-' }}</span>
-            </div>
-        </div>
-        <div class="info-card">
-            <div class="info-card-icon">
-                <i class="fas fa-book"></i>
-            </div>
-            <div class="info-card-content">
-                <span class="info-label">Mata Kuliah</span>
-                <span class="info-value">{{ $jadwal->mata_kuliah ?? '-' }}</span>
-            </div>
-        </div>
-        <div class="info-card">
-            <div class="info-card-icon">
-                <i class="fas fa-user-tie"></i>
-            </div>
-            <div class="info-card-content">
-                <span class="info-label">Instruktur</span>
-                <span class="info-value">{{ $jadwal->instruktur->nama ?? '-' }}</span>
+            <div class="banner-right" style="display: flex; flex-direction: column; align-items: flex-end; gap: 1rem;">
+                {{-- Tombol Kembali di Atas --}}
+                <a href="{{ route('mahasiswa.jadwal.index') }}" class="btn-back-top" title="Kembali ke Daftar Jadwal">
+                    <i class="fas fa-arrow-left"></i> Kembali
+                </a>
+                
+                <span class="status-badge-hero">
+                    <i class="fas fa-circle"></i> Praktikum Aktif
+                </span>
             </div>
         </div>
     </div>
 
-    {{-- Materi & Modul Card --}}
-    <div class="detail-card" style="margin-bottom: 1.5rem;">
-        <div class="detail-header">
-            <h3>
-                <i class="fas fa-book-open"></i>
-                Materi & Modul
-            </h3>
+    {{-- Grid Statistik Cepat --}}
+    <div class="quick-stats-grid">
+        <div class="stat-card bg-blue-soft">
+            <div class="stat-icon"><i class="fas fa-calendar-day"></i></div>
+            <div class="stat-info">
+                <span>Hari</span>
+                <strong>{{ $jadwal->hari }}</strong>
+            </div>
         </div>
-        <div class="detail-body">
-            @if($jadwal->modul && $jadwal->modul->count() > 0)
-            <div class="modul-grid">
-                @foreach($jadwal->modul as $m)
-                <div class="modul-item">
-                    <div class="modul-icon-wrapper {{ $m->file_type }}">
-                        @if(in_array($m->file_type, ['pdf']))
-                        <i class="fas fa-file-pdf"></i>
-                        @elseif(in_array($m->file_type, ['doc', 'docx']))
-                        <i class="fas fa-file-word"></i>
-                        @elseif(in_array($m->file_type, ['ppt', 'pptx']))
-                        <i class="fas fa-file-powerpoint"></i>
-                        @elseif(in_array($m->file_type, ['xls', 'xlsx']))
-                        <i class="fas fa-file-excel"></i>
-                        @elseif(in_array($m->file_type, ['zip', 'rar']))
-                        <i class="fas fa-file-archive"></i>
-                        @else
-                        <i class="fas fa-file-alt"></i>
-                        @endif
-                    </div>
-                    <div class="modul-details">
-                        <div class="modul-main">
-                            <h4>{{ $m->judul }}</h4>
-                            <div class="modul-sub">
-                                @if($m->pertemuan_ke)
-                                <span class="modul-badge">Pertemuan {{ $m->pertemuan_ke }}</span>
+        <div class="stat-card bg-amber-soft">
+            <div class="stat-icon"><i class="fas fa-clock"></i></div>
+            <div class="stat-info">
+                <span>Waktu</span>
+                <strong>{{ \Carbon\Carbon::parse($jadwal->jam_mulai)->format('H:i') }} - {{ \Carbon\Carbon::parse($jadwal->jam_selesai)->format('H:i') }}</strong>
+            </div>
+        </div>
+        <div class="stat-card bg-emerald-soft">
+            <div class="stat-icon"><i class="fas fa-map-marker-alt"></i></div>
+            <div class="stat-info">
+                <span>Ruangan</span>
+                @php $namaRuangan = $jadwal->ruangan->nama_ruangan ?? '-'; @endphp
+                @if(strlen($namaRuangan) > 16)
+                    <marquee direction="left" scrollamount="3" style="width: 100%; border-radius: 4px;" onmouseover="this.stop()" onmouseout="this.start()">
+                        <strong title="{{ $namaRuangan }}" style="overflow: visible; text-overflow: clip;">{{ $namaRuangan }}</strong>
+                    </marquee>
+                @else
+                    <strong title="{{ $namaRuangan }}">{{ $namaRuangan }}</strong>
+                @endif
+            </div>
+        </div>
+        <div class="stat-card bg-purple-soft">
+            <div class="stat-icon"><i class="fas fa-user-tie"></i></div>
+            <div class="stat-info">
+                <span>Instruktur</span>
+                @php $namaInstruktur = $jadwal->instruktur->nama ?? '-'; @endphp
+                @if(strlen($namaInstruktur) > 16)
+                    <marquee direction="left" scrollamount="3" style="width: 100%; border-radius: 4px;" onmouseover="this.stop()" onmouseout="this.start()">
+                        <strong title="{{ $namaInstruktur }}" style="overflow: visible; text-overflow: clip;">{{ $namaInstruktur }}</strong>
+                    </marquee>
+                @else
+                    <strong title="{{ $namaInstruktur }}">{{ $namaInstruktur }}</strong>
+                @endif
+            </div>
+        </div>
+    </div>
+
+    {{-- Bagian Konten --}}
+    <div class="content-grid">
+        {{-- Kiri: Materi & Modul --}}
+        <div class="main-column">
+            <div class="section-card">
+                <div class="section-header">
+                    <h3><i class="fas fa-book-open"></i> Materi & Modul</h3>
+                </div>
+                <div class="section-body">
+                    @if($jadwal->modul && $jadwal->modul->count() > 0)
+                    <div class="modul-list">
+                        @foreach($jadwal->modul as $m)
+                        <div class="modul-item">
+                            <div class="modul-icon-wrapper {{ $m->file_type }}">
+                                @if(in_array($m->file_type, ['pdf']))
+                                    <i class="fas fa-file-pdf"></i>
+                                @elseif(in_array($m->file_type, ['doc', 'docx']))
+                                    <i class="fas fa-file-word"></i>
+                                @elseif(in_array($m->file_type, ['ppt', 'pptx']))
+                                    <i class="fas fa-file-powerpoint"></i>
+                                @elseif(in_array($m->file_type, ['xls', 'xlsx']))
+                                    <i class="fas fa-file-excel"></i>
+                                @elseif(in_array($m->file_type, ['zip', 'rar']))
+                                    <i class="fas fa-file-archive"></i>
+                                @else
+                                    <i class="fas fa-file-alt"></i>
                                 @endif
-                                <span class="modul-size">{{ $m->formatted_file_size }}</span>
+                            </div>
+                            <div class="modul-details">
+                                <div class="modul-text">
+                                    <h4>{{ $m->judul }}</h4>
+                                    <div class="modul-meta">
+                                        @if($m->pertemuan_ke)
+                                            <span class="badge-pertemuan">Pertemuan {{ $m->pertemuan_ke }}</span>
+                                        @endif
+                                        <span class="modul-size">{{ $m->formatted_file_size }}</span>
+                                    </div>
+                                </div>
+                                <a href="{{ route('mahasiswa.modul.download', $m) }}" class="btn-download" title="Unduh Materi">
+                                    <i class="fas fa-cloud-download-alt"></i>
+                                </a>
                             </div>
                         </div>
-                        <a href="{{ route('mahasiswa.modul.download', $m) }}" class="btn-download" title="Download Materials">
-                            <i class="fas fa-download"></i>
-                        </a>
+                        @endforeach
                     </div>
+                    @else
+                    <div class="empty-state">
+                        <div class="empty-icon bg-blue-soft" style="width: 80px; height: 80px; font-size: 2.5rem; margin-bottom: 1.25rem;"><i class="fas fa-folder-open"></i></div>
+                        <h5>Belum Ada Modul</h5>
+                        <p>Instruktur belum mengunggah materi untuk praktikum ini.</p>
+                    </div>
+                    @endif
                 </div>
-                @endforeach
             </div>
-            @else
-            <div class="empty-state-mini">
-                <i class="fas fa-folder-open"></i>
-                <p>Belum ada modul yang tersedia</p>
+        </div>
+
+        {{-- Kanan: Sesi & Kehadiran --}}
+        <div class="side-column">
+            <div class="section-card">
+                <div class="section-header">
+                    <h3><i class="fas fa-clipboard-check"></i> Riwayat Kehadiran</h3>
+                </div>
+                <div class="section-body p-0">
+                    @if($jadwal->sesi && $jadwal->sesi->count() > 0)
+                    <div class="timeline-list">
+                        @foreach($jadwal->sesi->sortBy('tanggal') as $sesi)
+                        <div class="timeline-item">
+                            <div class="timeline-marker">
+                                <div class="marker-dot {{ isset($absensi[$sesi->id]) ? 'has-status' : '' }} {{ isset($absensi[$sesi->id]) ? 'bg-st-' . strtolower($absensi[$sesi->id]) : '' }}"></div>
+                                @if(!$loop->last) <div class="marker-line"></div> @endif
+                            </div>
+                            <div class="timeline-content">
+                                <div class="timeline-info">
+                                    <h4>Pertemuan {{ $loop->iteration }}</h4>
+                                    <p>{{ \Carbon\Carbon::parse($sesi->tanggal)->translatedFormat('d F Y') }}</p>
+                                </div>
+                                <div class="timeline-status">
+                                    @php
+                                        $today = \Carbon\Carbon::now()->startOfDay();
+                                        $sesiDate = \Carbon\Carbon::parse($sesi->tanggal)->startOfDay();
+                                    @endphp
+
+                                    @if(isset($absensi[$sesi->id]))
+                                        @switch(ucfirst(strtolower($absensi[$sesi->id])))
+                                            @case('Hadir')
+                                                <span class="badge-status st-hadir"><i class="fas fa-check"></i> Hadir</span>
+                                                @break
+                                            @case('Izin')
+                                                <span class="badge-status st-izin"><i class="fas fa-envelope-open-text"></i> Izin</span>
+                                                @break
+                                            @case('Sakit')
+                                                <span class="badge-status st-sakit"><i class="fas fa-medkit"></i> Sakit</span>
+                                                @break
+                                            @case('Alpha')
+                                                <span class="badge-status st-alpha"><i class="fas fa-times"></i> Alpha</span>
+                                                @break
+                                        @endswitch
+                                    @else
+                                        @if($sesiDate->gt($today))
+                                            <span class="badge-status st-pending">Akan Datang</span>
+                                        @elseif($sesiDate->eq($today))
+                                            <span class="badge-status st-today">Hari Ini</span>
+                                        @else
+                                            <span class="badge-status st-alpha">Tanpa Ket.</span>
+                                        @endif
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                        @endforeach
+                    </div>
+                    @else
+                    <div class="empty-state">
+                        <div class="empty-icon bg-amber-soft" style="width: 80px; height: 80px; font-size: 2.5rem; margin-bottom: 1.25rem;"><i class="fas fa-calendar-times"></i></div>
+                        <h5>Belum Ada Sesi</h5>
+                        <p>Sesi pertemuan belum dijadwalkan.</p>
+                    </div>
+                    @endif
+                </div>
             </div>
-            @endif
         </div>
     </div>
 
-    {{-- Sesi & Absensi Card --}}
-    <div class="detail-card">
-        <div class="detail-header">
-            <h3>
-                <i class="fas fa-clipboard-list"></i>
-                Sesi & Absensi
-            </h3>
-        </div>
-        <div class="detail-body">
-            @if($jadwal->sesi && $jadwal->sesi->count() > 0)
-            <div class="sesi-list">
-                @foreach($jadwal->sesi as $sesi)
-                <div class="sesi-item">
-                    <div class="sesi-number">
-                        <span>{{ $loop->iteration }}</span>
-                    </div>
-                    <div class="sesi-content">
-                        <div class="sesi-info">
-                            <h4>Pertemuan {{ $loop->iteration }}</h4>
-                            <p>{{ \Carbon\Carbon::parse($sesi->tanggal)->format('d F Y') }}</p>
-                        </div>
-                        <div class="sesi-status">
-                            @php
-                                $today = \Carbon\Carbon::now()->startOfDay();
-                                $sesiDate = \Carbon\Carbon::parse($sesi->tanggal)->startOfDay();
-                            @endphp
-
-                            @if(isset($absensi[$sesi->id]))
-                                @switch(ucfirst(strtolower($absensi[$sesi->id])))
-                                    @case('Hadir')
-                                        <span class="status-badge success">
-                                            <i class="fas fa-check-circle"></i> Hadir
-                                        </span>
-                                        @break
-                                    @case('Izin')
-                                        <span class="status-badge warning">
-                                            <i class="fas fa-info-circle"></i> Izin
-                                        </span>
-                                        @break
-                                    @case('Sakit')
-                                        <span class="status-badge info">
-                                            <i class="fas fa-medkit"></i> Sakit
-                                        </span>
-                                        @break
-                                    @case('Alpha')
-                                        <span class="status-badge danger">
-                                            <i class="fas fa-times-circle"></i> Alpha
-                                        </span>
-                                        @break
-                                @endswitch
-                            @else
-                                @if($sesiDate->gt($today))
-                                    {{-- Future --}}
-                                    <span class="status-badge pending" style="background: #f1f5f9; color: #64748b;">
-                                        <i class="fas fa-clock"></i> Akan Datang
-                                    </span>
-                                @elseif($sesiDate->eq($today))
-                                    {{-- Today --}}
-                                    <span class="status-badge warning" style="background: #fef3c7; color: #d97706;">
-                                        <i class="fas fa-hourglass-half"></i> Belum Diabsen
-                                    </span>
-                                @else
-                                    {{-- Past --}}
-                                    <span class="status-badge danger">
-                                        <i class="fas fa-question-circle"></i> Tanpa Keterangan
-                                    </span>
-                                @endif
-                            @endif
-                        </div>
-                    </div>
-                </div>
-                @endforeach
-            </div>
-            @else
-            <div class="empty-sesi">
-                <i class="fas fa-calendar-plus"></i>
-                <p>Belum ada sesi terjadwal</p>
-            </div>
-            @endif
-        </div>
-    </div>
-
-    {{-- Actions --}}
-    <div class="detail-actions">
-        <a href="{{ route('mahasiswa.jadwal.index') }}" class="btn btn-secondary">
-            <i class="fas fa-arrow-left"></i>
-            Kembali
+    {{-- Bar Aksi Bawah --}}
+    <div class="action-bar">
+        <a href="{{ route('mahasiswa.jadwal.index') }}" class="btn-back">
+            <i class="fas fa-arrow-left"></i> Kembali ke Daftar Jadwal
         </a>
     </div>
 </div>
@@ -226,324 +217,292 @@
 
 @push('styles')
 <style>
-/* =====================================================
-   JADWAL DETAIL STYLES
-   ===================================================== */
+/* ==========================================================================
+   SISTEM DETAIL JADWAL EDUWAVE
+   ========================================================================== */
 
-.detail-container {
-    max-width: 800px;
+.jadwal-detail-wrapper {
+    max-width: 1100px;
     margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding-bottom: 2rem;
 }
 
-/* Header Card */
-.jadwal-detail-header {
+/* -------- BANNER HEADER HALAMAN -------- */
+.page-header-banner {
     position: relative;
-    background: linear-gradient(135deg, #0d9488 0%, #06b6d4 100%);
-    border-radius: 20px;
-    padding: 2rem;
-    margin-bottom: 1.5rem;
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 50%, #3b82f6 100%);
+    border-radius: 24px;
+    padding: 2.5rem 3rem;
     overflow: hidden;
+    box-shadow: 0 10px 30px rgba(37, 99, 235, 0.15);
 }
 
-.header-bg {
+/* Lingkaran dekoratif besar di pojok kanan atas */
+.page-header-banner::before {
+    content: '';
     position: absolute;
-    inset: 0;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='rgba(255,255,255,0.1)' d='M0,224L48,213.3C96,203,192,181,288,181.3C384,181,480,203,576,213.3C672,224,768,224,864,202.7C960,181,1056,139,1152,128C1248,117,1344,139,1392,149.3L1440,160L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'/%3E%3C/svg%3E") no-repeat bottom;
-    background-size: cover;
+    top: -60px;
+    right: -40px;
+    width: 250px;
+    height: 250px;
+    background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
 }
 
-.header-content {
+/* Lingkaran dekoratif kecil di pojok kiri bawah */
+.banner-bg {
+    position: absolute;
+    bottom: -30px;
+    left: 60px;
+    width: 120px;
+    height: 120px;
+    background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+/* Lingkaran dekoratif ketiga di tengah-kiri atas */
+.banner-bg::before {
+    content: '';
+    position: absolute;
+    top: -100px;
+    left: 200px;
+    width: 180px;
+    height: 180px;
+    background: radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 70%);
+    border-radius: 50%;
+}
+
+.banner-content {
     position: relative;
-    z-index: 1;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+}
+
+.banner-left {
     display: flex;
     align-items: center;
     gap: 1.5rem;
 }
 
-.header-icon {
-    width: 72px;
-    height: 72px;
-    background: rgba(255, 255, 255, 0.2);
+.banner-icon-box {
+    width: 64px;
+    height: 64px;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
     border-radius: 18px;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: white;
     font-size: 2rem;
-    flex-shrink: 0;
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.25);
 }
 
-.header-info {
+.banner-text h1 {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: white;
+    margin: 0 0 0.25rem 0;
+    line-height: 1.2;
+}
+
+.banner-text p {
+    font-size: 1rem;
+    color: #bfdbfe;
+    margin: 0;
+    font-weight: 500;
+}
+
+.dot-divider {
+    margin: 0 0.5rem;
+    opacity: 0.5;
+}
+
+.banner-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1.25rem;
+}
+
+.btn-back-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: white;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s;
+    backdrop-filter: blur(5px);
+}
+
+.btn-back-top:hover {
+    background: rgba(255, 255, 255, 0.25);
+    transform: translateX(-3px);
+}
+
+.status-badge-hero {
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    padding: 0.6rem 1.25rem;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.status-badge-hero i {
+    color: #6ee7b7;
+    font-size: 0.75rem;
+}
+
+/* -------- GRID STATISTIK CEPAT -------- */
+.quick-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.25rem;
+}
+
+.stat-card {
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    color: white; /* Semua teks di dalam card jadi putih */
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05); /* Sedikit bayangan */
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    overflow: hidden; /* supaya ikon besar yang jadi background transparan tidak keluar kotak */
+    position: relative;
+    border: none;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+.bg-blue-soft { background: #3b82f6; } /* Biru Terang */
+.bg-amber-soft { background: #f59e0b; } /* Orange Terang */
+.bg-emerald-soft { background: #10b981; } /* Hijau Terang */
+.bg-purple-soft { background: #8b5cf6; } /* Ungu Terang */
+
+/* Membuat ikon menjadi besar, transparan, dan di pojok kanan bawah seperti referensi gambar (watermark) */
+.stat-icon {
+    position: absolute;
+    right: -10px;
+    bottom: -15px;
+    font-size: 5rem;
+    color: white;
+    opacity: 0.15; /* Transparan agar tidak mengganggu teks utama */
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover .stat-icon {
+    transform: scale(1.1) rotate(-5deg);
+    opacity: 0.2;
+}
+
+.stat-info {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
     flex: 1;
 }
 
-.header-info h2 {
-    font-size: 1.5rem;
+.stat-info span {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.9); /* Putih sedikit transparan untuk label */
     font-weight: 700;
-    color: white;
+    letter-spacing: 0.05em;
     margin-bottom: 0.25rem;
 }
 
-.header-info p {
-    font-size: 1rem;
-    color: rgba(255, 255, 255, 0.85);
+.stat-info strong {
+    font-size: 1.15rem; /* Besarkan sedikit biar tegas */
+    font-weight: 800;
+    color: white; /* Putih solid untuk value */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-.header-badge {
-    display: flex;
-    align-items: center;
-    gap: 0.375rem;
-    padding: 0.5rem 1rem;
-    background: rgba(255, 255, 255, 0.2);
-    border-radius: 9999px;
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: white;
-}
-
-/* Info Cards Row */
-.info-cards-row {
+/* -------- GRID KONTEN -------- */
+.content-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1rem;
-    margin-bottom: 1.5rem;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 1.5rem;
+    align-items: start;
 }
 
-.info-card {
+.section-card {
     background: white;
-    border-radius: 14px;
-    padding: 1.25rem;
+    border-radius: 24px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+    border: 1px solid #f1f5f9;
+    overflow: hidden;
+}
+
+.section-header {
+    padding: 1.5rem;
+    border-bottom: 1px solid #f1f5f9;
+    background: #fafbfc;
+}
+
+.section-header h3 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #0f172a;
     display: flex;
     align-items: center;
-    gap: 1rem;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    gap: 0.75rem;
 }
 
-.info-card-icon {
-    width: 48px;
-    height: 48px;
-    background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%);
-    border-radius: 12px;
-    display: flex;
+.section-header h3 i {
+    color: #3b82f6;
+    background: #eff6ff;
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: #0d9488;
-    font-size: 1.25rem;
-    flex-shrink: 0;
+    border-radius: 8px;
+    font-size: 0.9rem;
 }
 
-.info-card-content {
-    display: flex;
-    flex-direction: column;
-}
-
-.info-label {
-    font-size: 0.75rem;
-    color: #64748b;
-    font-weight: 500;
-}
-
-.info-value {
-    font-size: 0.9375rem;
-    color: #0f172a;
-    font-weight: 600;
-}
-
-/* Detail Card */
-.detail-card {
-    background: white;
-    border-radius: 16px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-    overflow: hidden;
-    margin-bottom: 1.5rem;
-}
-
-.detail-header {
-    padding: 1.25rem 1.5rem;
-    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-    border-bottom: 1px solid #e2e8f0;
-}
-
-.detail-header h3 {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 1rem;
-    font-weight: 600;
-    color: #0f172a;
-}
-
-.detail-header h3 i {
-    color: #0d9488;
-}
-
-.detail-body {
+.section-body {
     padding: 1.5rem;
 }
 
-/* Sesi List */
-.sesi-list {
+.section-body.p-0 {
+    padding: 0;
+}
+
+/* -------- DAFTAR MATERI & MODUL -------- */
+.modul-list {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-}
-
-.sesi-item {
-    display: flex;
-    gap: 1rem;
-    padding: 1rem;
-    background: #f8fafc;
-    border-radius: 12px;
-    border: 1px solid #e2e8f0;
-}
-
-.sesi-number {
-    width: 40px;
-    height: 40px;
-    background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-weight: 700;
-    font-size: 1rem;
-    flex-shrink: 0;
-}
-
-.sesi-content {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.sesi-info h4 {
-    font-size: 0.9375rem;
-    font-weight: 600;
-    color: #0f172a;
-    margin-bottom: 0.125rem;
-}
-
-.sesi-info p {
-    font-size: 0.8125rem;
-    color: #64748b;
-}
-
-/* Status Badge */
-.status-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    padding: 0.5rem 0.875rem;
-    border-radius: 9999px;
-    font-size: 0.75rem;
-    font-weight: 600;
-}
-
-.status-badge.success {
-    background: rgba(16, 185, 129, 0.1);
-    color: #059669;
-}
-
-.status-badge.warning {
-    background: rgba(245, 158, 11, 0.1);
-    color: #d97706;
-}
-
-.status-badge.info {
-    background: rgba(14, 165, 233, 0.1);
-    color: #0284c7;
-}
-
-.status-badge.danger {
-    background: rgba(239, 68, 68, 0.1);
-    color: #dc2626;
-}
-
-.status-badge.pending {
-    background: rgba(100, 116, 139, 0.1);
-    color: #64748b;
-}
-
-/* Empty Sesi */
-.empty-sesi {
-    text-align: center;
-    padding: 2rem;
-    color: #94a3b8;
-}
-
-.empty-sesi i {
-    font-size: 2.5rem;
-    margin-bottom: 0.75rem;
-    display: block;
-}
-
-/* Actions */
-.detail-actions {
-    display: flex;
-    justify-content: flex-start;
-}
-
-/* Button */
-.btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.75rem 1.5rem;
-    border-radius: 10px;
-    font-size: 0.9375rem;
-    font-weight: 500;
-    text-decoration: none;
-    transition: all 0.2s ease;
-    border: none;
-    cursor: pointer;
-}
-
-.btn-secondary {
-    background: white;
-    color: #475569;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-}
-
-.btn-secondary:hover {
-    background: #f1f5f9;
-    border-color: #0d9488;
-    color: #0d9488;
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-    .header-content {
-        flex-direction: column;
-        text-align: center;
-    }
-    
-    .header-badge {
-        margin-top: 0.5rem;
-    }
-    
-    .info-cards-row {
-        grid-template-columns: repeat(2, 1fr);
-    }
-    
-    .sesi-content {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.75rem;
-    }
-}
-
-@media (max-width: 480px) {
-    .info-cards-row {
-        grid-template-columns: 1fr;
-    }
-}
-/* Module Styles */
-.modul-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 1rem;
 }
 
@@ -551,23 +510,24 @@
     display: flex;
     align-items: center;
     gap: 1rem;
-    padding: 1rem;
-    background: #fff;
+    padding: 1.25rem;
+    background: #f8fafc;
     border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    transition: all 0.2s ease;
+    border-radius: 16px;
+    transition: all 0.2s;
 }
 
 .modul-item:hover {
-    border-color: #0d9488;
-    box-shadow: 0 4px 12px rgba(13, 148, 136, 0.1);
-    transform: translateY(-2px);
+    background: white;
+    border-color: #bfdbfe;
+    box-shadow: 0 4px 15px rgba(37, 99, 235, 0.08);
+    transform: translateX(4px);
 }
 
 .modul-icon-wrapper {
     width: 48px;
     height: 48px;
-    border-radius: 10px;
+    border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -575,11 +535,12 @@
     flex-shrink: 0;
 }
 
-.modul-icon-wrapper.pdf { background: #fee2e2; color: #dc2626; }
-.modul-icon-wrapper.doc, .modul-icon-wrapper.docx { background: #dbeafe; color: #2563eb; }
-.modul-icon-wrapper.ppt, .modul-icon-wrapper.pptx { background: #ffedd5; color: #ea580c; }
-.modul-icon-wrapper.xls, .modul-icon-wrapper.xlsx { background: #dcfce7; color: #16a34a; }
-.modul-icon-wrapper.zip, .modul-icon-wrapper.rar { background: #ecfeff; color: #0891b2; }
+/* Warna Ikon Berdasarkan Tipe File */
+.modul-icon-wrapper.pdf { background: #fef2f2; color: #ef4444; }
+.modul-icon-wrapper.doc, .modul-icon-wrapper.docx { background: #eff6ff; color: #2563eb; }
+.modul-icon-wrapper.ppt, .modul-icon-wrapper.pptx { background: #fff7ed; color: #ea580c; }
+.modul-icon-wrapper.xls, .modul-icon-wrapper.xlsx { background: #f0fdf4; color: #16a34a; }
+.modul-icon-wrapper.zip, .modul-icon-wrapper.rar { background: #faf5ff; color: #9333ea; }
 .modul-icon-wrapper:not(.pdf):not(.doc):not(.docx):not(.ppt):not(.pptx):not(.xls):not(.xlsx):not(.zip):not(.rar) { background: #f1f5f9; color: #64748b; }
 
 .modul-details {
@@ -587,81 +548,288 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
     min-width: 0;
 }
 
-.modul-main {
+.modul-text {
     flex: 1;
     min-width: 0;
 }
 
-.modul-main h4 {
-    font-size: 0.9375rem;
-    font-weight: 600;
-    color: #0f172a;
-    margin-bottom: 0.25rem;
+.modul-text h4 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0 0 0.25rem;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
-.modul-sub {
+.modul-meta {
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    font-size: 0.75rem;
 }
 
-.modul-badge {
-    padding: 0.125rem 0.5rem;
-    background: #f0fdfa;
-    color: #0d9488;
-    border-radius: 9999px;
-    font-weight: 600;
+.badge-pertemuan {
+    background: #e0f2fe;
+    color: #0369a1;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.7rem;
+    font-weight: 700;
 }
 
 .modul-size {
-    color: #94a3b8;
+    font-size: 0.8rem;
+    color: #64748b;
+    font-weight: 500;
 }
 
 .btn-download {
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
+    background: white;
+    color: #3b82f6;
+    border: 1px solid #bfdbfe;
     border-radius: 50%;
-    background: #f8fafc;
-    color: #64748b;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.2s ease;
-    border: 1px solid #e2e8f0;
+    font-size: 1.1rem;
+    transition: all 0.2s;
+    text-decoration: none;
+    box-shadow: 0 2px 5px rgba(37,99,235,0.05);
 }
 
 .btn-download:hover {
-    background: #0d9488;
+    background: #3b82f6;
     color: white;
-    border-color: #0d9488;
+    border-color: #3b82f6;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(37,99,235,0.2);
 }
 
-.empty-state-mini {
+/* -------- RIWAYAT KEHADIRAN (GARIS WAKTU) -------- */
+.timeline-list {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.timeline-item {
+    display: flex;
+    gap: 1.25rem;
+}
+
+.timeline-marker {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 16px;
+    flex-shrink: 0;
+}
+
+.marker-dot {
+    width: 16px;
+    height: 16px;
+    background: #cbd5e1;
+    border: 3px solid white;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px #e2e8f0;
+    margin-top: 4px;
+}
+
+/* Tanda status pada dot timeline */
+.marker-dot.bg-st-hadir { background: #10b981; box-shadow: 0 0 0 2px #a7f3d0; }
+.marker-dot.bg-st-izin { background: #f59e0b; box-shadow: 0 0 0 2px #fde68a; }
+.marker-dot.bg-st-sakit { background: #3b82f6; box-shadow: 0 0 0 2px #bfdbfe; }
+.marker-dot.bg-st-alpha { background: #ef4444; box-shadow: 0 0 0 2px #fecaca; }
+
+.marker-line {
+    flex: 1;
+    width: 2px;
+    background: #e2e8f0;
+    margin-top: 4px;
+    margin-bottom: -4px;
+}
+
+.timeline-content {
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding-bottom: 2rem;
+    gap: 1rem;
+}
+
+.timeline-item:last-child .timeline-content {
+    padding-bottom: 0;
+}
+
+.timeline-info h4 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0 0 0.2rem;
+}
+
+.timeline-info p {
+    font-size: 0.85rem;
+    color: #64748b;
+    margin: 0;
+}
+
+.badge-status {
+    padding: 0.35rem 0.75rem;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+/* Varian warna status kehadiran */
+.st-hadir { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+.st-izin { background: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
+.st-sakit { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+.st-alpha { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+.st-pending { background: #f8fafc; color: #64748b; border: 1px solid #e2e8f0; }
+.st-today { background: #faf5ff; color: #9333ea; border: 1px solid #e9d5ff; }
+
+/* -------- KEADAAN KOSONG -------- */
+.empty-state {
     text-align: center;
-    padding: 2rem;
-    color: #94a3b8;
-    background: #f8fafc;
-    border-radius: 12px;
-    border: 1px dashed #e2e8f0;
+    padding: 4rem 1.5rem; /* padding lebih besar karena icon dibesarkan */
 }
 
-.empty-state-mini i {
+.empty-icon {
+    width: 64px;
+    height: 64px;
+    background: #f1f5f9;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     font-size: 2rem;
-    margin-bottom: 0.5rem;
-    display: block;
+    color: #94a3b8;
+    margin: 0 auto 1rem;
+    position: relative;
+    z-index: 1;
+}
+
+.empty-icon.bg-blue-soft {
+    background: #eff6ff; /* khusus empty icon dibuat terang/pastel, bukan solid jreng */
+    color: #3b82f6;
+}
+
+.empty-icon.bg-amber-soft {
+    background: #fffbeb;
+    color: #f59e0b;
+}
+
+/* Biar empty icon terlihat lebih menyatu/lembut */
+.empty-icon::after {
+    content: '';
+    position: absolute;
+    inset: -10px;
+    border-radius: 50%;
+    z-index: -1;
+    opacity: 0.5;
+}
+
+.empty-icon.bg-blue-soft::after { background: #eff6ff; }
+.empty-icon.bg-amber-soft::after { background: #fffbeb; }
+
+.empty-state h5 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0 0 0.4rem;
+}
+
+.empty-state p {
+    font-size: 0.9rem;
+    color: #64748b;
+    margin: 0;
+}
+
+/* -------- BAR AKSI BAWAH -------- */
+.action-bar {
+    display: flex;
+    justify-content: flex-start;
+    margin-top: 0.5rem;
+}
+
+.btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: white;
+    color: #475569;
+    padding: 0.85rem 1.5rem;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-decoration: none;
+    border: 1px solid #e2e8f0;
+    transition: all 0.2s;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+}
+
+.btn-back:hover {
+    background: #f8fafc;
+    color: #0f172a;
+    border-color: #cbd5e1;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+}
+
+/* -------- DESAIN RESPONSIF -------- */
+@media (max-width: 1024px) {
+    .content-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .page-header-banner {
+        padding: 2rem;
+    }
+    
+    .banner-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1.5rem;
+    }
+    
+    .quick-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
 }
 
 @media (max-width: 480px) {
-    .modul-grid {
+    .quick-stats-grid {
         grid-template-columns: 1fr;
+    }
+    
+    .modul-details {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+    
+    .btn-download {
+        align-self: flex-start;
+        width: 100%;
+        border-radius: 8px;
+    }
+    
+    .timeline-content {
+        flex-direction: column;
+        gap: 0.5rem;
     }
 }
 </style>

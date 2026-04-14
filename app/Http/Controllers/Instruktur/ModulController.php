@@ -58,7 +58,13 @@ class ModulController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
-        return view('instruktur.modul.show', compact('jadwal', 'modul'));
+        // Get other classes taught by this instructor for copy feature
+        $otherJadwals = Jadwal::with(['praktikum', 'kelas'])
+            ->where('instruktur_id', Auth::id())
+            ->where('id', '!=', $jadwal->id)
+            ->get();
+
+        return view('instruktur.modul.show', compact('jadwal', 'modul', 'otherJadwals'));
     }
 
     /**
@@ -144,5 +150,98 @@ class ModulController extends Controller
 
         return redirect()->route('instruktur.modul.show', $jadwal)
             ->with('success', 'Modul berhasil dihapus');
+    }
+
+    /**
+     * Get modules via AJAX.
+     */
+    public function getModules(Jadwal $jadwal)
+    {
+        if ($jadwal->instruktur_id != Auth::id()) {
+            return response()->json(['error' => 'Unauthorized'], 403);
+        }
+
+        $modules = Modul::where('jadwal_id', $jadwal->id)
+            ->orderBy('pertemuan_ke')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        $modules->transform(function ($modul) {
+            return [
+                'id' => $modul->id,
+                'judul' => $modul->judul,
+                'pertemuan_ke' => $modul->pertemuan_ke,
+                'file_type' => $modul->file_type,
+                'formatted_size' => $modul->formatted_file_size,
+                'human_time' => $modul->created_at->diffForHumans()
+            ];
+        });
+
+        return response()->json($modules);
+    }
+
+    /**
+     * Copy modules from another jadwal.
+     */
+    public function copy(Request $request, Jadwal $jadwal)
+    {
+        if ($jadwal->instruktur_id != Auth::id()) {
+            abort(403);
+        }
+
+        $validated = $request->validate([
+            'source_jadwal_id' => 'required|exists:jadwal,id',
+            'modul_ids' => 'required|array|min:1',
+            'modul_ids.*' => 'exists:modul,id'
+        ], [
+            'modul_ids.required' => 'Pilih minimal satu modul untuk disalin.'
+        ]);
+
+        $sourceJadwal = Jadwal::findOrFail($validated['source_jadwal_id']);
+        
+        // Ensure the source jadwal also belongs to the same instructor (or is authorized)
+        if ($sourceJadwal->instruktur_id != Auth::id()) {
+            abort(403, 'Akses ditolak: Anda tidak dapat menyalin modul dari kelas yang tidak Anda ampu.');
+        }
+
+        $sourceModuls = Modul::where('jadwal_id', $sourceJadwal->id)
+            ->whereIn('id', $validated['modul_ids'])
+            ->get();
+
+        if ($sourceModuls->isEmpty()) {
+            return back()->with('error', 'Tidak ada modul valid yang dipilih untuk disalin.');
+        }
+
+        $copiedCount = 0;
+
+        foreach ($sourceModuls as $modul) {
+            // Check if file exists
+            if (Storage::disk('public')->exists($modul->file_path)) {
+                // Generate new path and name
+                $newFileName = time() . '_' . rand(1000, 9999) . '_' . $modul->file_name;
+                $newFilePath = 'modul/' . $jadwal->id . '/' . $newFileName;
+                
+                // Copy the physical file
+                Storage::disk('public')->copy($modul->file_path, $newFilePath);
+
+                // Create new modul record
+                Modul::create([
+                    'jadwal_id' => $jadwal->id,
+                    'instruktur_id' => Auth::id(),
+                    'judul' => $modul->judul,
+                    'deskripsi' => $modul->deskripsi,
+                    'pertemuan_ke' => $modul->pertemuan_ke,
+                    'file_path' => $newFilePath,
+                    'file_name' => $modul->file_name,
+                    'file_type' => $modul->file_type,
+                    'file_size' => $modul->file_size,
+                ]);
+
+                $copiedCount++;
+            }
+        }
+
+        return redirect()->route('instruktur.modul.show', $jadwal)
+            ->with('success', "Berhasil menyalin {$copiedCount} modul dari {$sourceJadwal->kelas->nama_kelas} ({$sourceJadwal->mata_kuliah}).");
     }
 }

@@ -1,460 +1,450 @@
 @extends('layouts.instruktur')
 
-@section('title', 'Upload Modul')
+@section('title', 'Upload Modul Baru')
 
 @section('content')
-{{-- Page Header --}}
-<div class="page-header">
-    <div class="header-content">
-        <div class="header-left">
-            <a href="{{ route('instruktur.modul.show', $jadwal) }}" class="back-btn">
-                <i class="fas fa-arrow-left"></i>
-            </a>
-            <div class="header-info">
-                <h2 class="header-title">
-                    <i class="fas fa-upload"></i>
-                    Upload Modul Baru
-                </h2>
-                <p class="header-subtitle">{{ $jadwal->praktikum->nama_praktikum ?? '-' }} &bull; {{ $jadwal->kelas->nama_kelas ?? '-' }}</p>
+<div class="ins-dashboard">
+    {{-- Header Banner --}}
+    <div class="ins-page-header animate-fade-in">
+        <div class="ins-banner">
+            <div class="ins-banner-bg"></div>
+            <i class="fas fa-cloud-upload-alt watermark-icon"></i>
+            <div class="ins-banner-content">
+                <div class="ins-banner-text">
+                    <div class="header-title-wrapper">
+                        <a href="{{ route('instruktur.modul.show', $jadwal) }}" class="ins-back-btn" title="Kembali ke Daftar Modul">
+                            <i class="fas fa-arrow-left"></i>
+                        </a>
+                        <h2 class="ins-banner-title">
+                            Upload Modul Baru
+                        </h2>
+                    </div>
+                    <p class="ins-banner-subtitle">
+                        Tambahkan materi atau bahan ajar baru untuk kelas <strong>{{ $jadwal->kelas->nama_kelas ?? '-' }}</strong>.
+                    </p>
+                    <div class="ins-header-tags">
+                        <span class="ins-tag"><i class="fas fa-flask"></i> {{ $jadwal->praktikum->nama_praktikum ?? '-' }}</span>
+                        <span class="ins-tag"><i class="fas fa-book"></i> {{ $jadwal->mata_kuliah }}</span>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
-</div>
 
-{{-- Form Card --}}
-<div class="form-card">
-    <form action="{{ route('instruktur.modul.store', $jadwal) }}" method="POST" enctype="multipart/form-data">
-        @csrf
-        
-        <div class="form-section">
-            <h3 class="section-title">
-                <i class="fas fa-info-circle"></i>
-                Informasi Modul
-            </h3>
+    {{-- Form Container --}}
+    <div class="ins-form-card animate-slide-up">
+        <form action="{{ route('instruktur.modul.store', $jadwal) }}" method="POST" enctype="multipart/form-data" id="uploadModulForm">
+            @csrf
             
-            <div class="form-group">
-                <label for="judul">Judul Modul <span class="required">*</span></label>
-                <input type="text" id="judul" name="judul" value="{{ old('judul') }}" 
-                       class="form-control @error('judul') is-invalid @enderror" 
-                       placeholder="Masukkan judul modul" required>
-                @error('judul')
-                    <span class="invalid-feedback">{{ $message }}</span>
-                @enderror
-            </div>
-            
-            <div class="form-group">
-                <label for="pertemuan_ke">Pertemuan Ke</label>
-                <input type="number" id="pertemuan_ke" name="pertemuan_ke" value="{{ old('pertemuan_ke') }}" 
-                       class="form-control @error('pertemuan_ke') is-invalid @enderror" 
-                       placeholder="Contoh: 1, 2, 3, ..." min="1">
-                @error('pertemuan_ke')
-                    <span class="invalid-feedback">{{ $message }}</span>
-                @enderror
-                <span class="form-hint">Opsional. Kosongkan jika modul tidak terkait pertemuan tertentu.</span>
-            </div>
-            
-            <div class="form-group">
-                <label for="deskripsi">Deskripsi</label>
-                <textarea id="deskripsi" name="deskripsi" rows="3" 
-                          class="form-control @error('deskripsi') is-invalid @enderror" 
-                          placeholder="Deskripsi singkat tentang modul ini">{{ old('deskripsi') }}</textarea>
-                @error('deskripsi')
-                    <span class="invalid-feedback">{{ $message }}</span>
-                @enderror
-            </div>
-        </div>
-        
-        <div class="form-section">
-            <h3 class="section-title">
-                <i class="fas fa-file-upload"></i>
-                File Modul
-            </h3>
-            
-            <div class="form-group">
-                <label for="file">Upload File <span class="required">*</span></label>
-                <div class="file-upload-wrapper">
-                    <input type="file" id="file" name="file" 
-                           class="file-input @error('file') is-invalid @enderror" 
-                           accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.rar" required>
-                    <div class="file-upload-box" id="fileUploadBox">
-                        <div class="upload-icon">
-                            <i class="fas fa-cloud-upload-alt"></i>
-                        </div>
-                        <div class="upload-text">
-                            <p class="upload-primary">Klik untuk pilih file atau drag & drop</p>
-                            <p class="upload-secondary">PDF, DOC, DOCX, PPT, PPTX, XLS, XLSX, ZIP, RAR (Max 10MB)</p>
+            <div class="ins-form-section">
+                <h3 class="ins-section-heading">
+                    <div class="heading-icon"><i class="fas fa-info-circle"></i></div>
+                    Informasi Modul
+                </h3>
+                
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="ins-form-group">
+                            <label for="judul">Judul Modul <span class="text-danger">*</span></label>
+                            <input type="text" id="judul" name="judul" value="{{ old('judul') }}" 
+                                   class="ins-form-control @error('judul') is-invalid @enderror" 
+                                   placeholder="Contoh: Modul 1 - Pengenalan Dasar" required>
+                            @error('judul')
+                                <span class="invalid-feedback"><i class="fas fa-exclamation-circle me-1"></i> {{ $message }}</span>
+                            @enderror
                         </div>
                     </div>
-                    <div class="file-preview" id="filePreview" style="display: none;">
-                        <div class="file-preview-icon">
-                            <i class="fas fa-file"></i>
+                    <div class="col-md-4">
+                        <div class="ins-form-group">
+                            <label for="pertemuan_ke">Pertemuan Ke-</label>
+                            <input type="number" id="pertemuan_ke" name="pertemuan_ke" value="{{ old('pertemuan_ke') }}" 
+                                   class="ins-form-control @error('pertemuan_ke') is-invalid @enderror" 
+                                   placeholder="Contoh: 1, 2, ..." min="1">
+                            @error('pertemuan_ke')
+                                <span class="invalid-feedback"><i class="fas fa-exclamation-circle me-1"></i> {{ $message }}</span>
+                            @enderror
+                            <span class="form-hint"><i class="fas fa-lightbulb text-warning me-1"></i> Opsional</span>
                         </div>
-                        <div class="file-preview-info">
-                            <p class="file-name" id="fileName"></p>
-                            <p class="file-size" id="fileSize"></p>
-                        </div>
-                        <button type="button" class="file-remove" id="fileRemove">
-                            <i class="fas fa-times"></i>
-                        </button>
                     </div>
                 </div>
-                @error('file')
-                    <span class="invalid-feedback">{{ $message }}</span>
-                @enderror
+                
+                <div class="ins-form-group">
+                    <label for="deskripsi">Deskripsi Singkat</label>
+                    <textarea id="deskripsi" name="deskripsi" rows="3" 
+                              class="ins-form-control @error('deskripsi') is-invalid @enderror" 
+                              placeholder="Tuliskan deskripsi singkat mengenai isi modul ini (opsional)">{{ old('deskripsi') }}</textarea>
+                    @error('deskripsi')
+                        <span class="invalid-feedback"><i class="fas fa-exclamation-circle me-1"></i> {{ $message }}</span>
+                    @enderror
+                </div>
             </div>
-        </div>
-        
-        <div class="form-actions">
-            <a href="{{ route('instruktur.modul.show', $jadwal) }}" class="btn btn-secondary">
-                <i class="fas fa-times"></i>
-                Batal
-            </a>
-            <button type="submit" class="btn btn-primary">
-                <i class="fas fa-upload"></i>
-                Upload Modul
-            </button>
-        </div>
-    </form>
+            
+            <div class="ins-form-section mt-5">
+                <h3 class="ins-section-heading">
+                    <div class="heading-icon"><i class="fas fa-file-upload"></i></div>
+                    File Modul
+                </h3>
+                
+                <div class="ins-form-group">
+                    <label>Upload File <span class="text-danger">*</span></label>
+                    <div class="file-upload-wrapper">
+                        <input type="file" id="file" name="file" 
+                               class="file-input @error('file') is-invalid @enderror" 
+                               accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.rar" required>
+                        
+                        <div class="file-upload-box" id="fileUploadBox">
+                            <div class="upload-icon">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                            </div>
+                            <div class="upload-text">
+                                <h4 class="upload-primary">Klik untuk memilih file atau seret file ke sini</h4>
+                                <p class="upload-secondary">Format yang didukung: PDF, DOC/X, PPT/X, XLS/X, ZIP, RAR (Maksimal 10MB)</p>
+                            </div>
+                        </div>
+                        
+                        <div class="file-preview" id="filePreview" style="display: none;">
+                            <div class="file-preview-icon">
+                                <i class="fas fa-file-alt"></i>
+                            </div>
+                            <div class="file-preview-info">
+                                <p class="file-name" id="fileName">nama_file.pdf</p>
+                                <p class="file-size" id="fileSize">2.5 MB</p>
+                            </div>
+                            <button type="button" class="file-remove-btn" id="fileRemove" title="Hapus File">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                    @error('file')
+                        <span class="invalid-feedback d-block mt-2"><i class="fas fa-exclamation-circle me-1"></i> {{ $message }}</span>
+                    @enderror
+                </div>
+            </div>
+            
+            <div class="ins-form-actions">
+                <a href="{{ route('instruktur.modul.show', $jadwal) }}" class="ins-btn-secondary">
+                    Batal
+                </a>
+                <button type="submit" class="ins-btn-primary" id="btnSubmitForm">
+                    <i class="fas fa-paper-plane me-2"></i> Upload Modul
+                </button>
+            </div>
+        </form>
+    </div>
 </div>
 @endsection
 
 @push('styles')
 <style>
 /* =====================================================
-   MODUL CREATE STYLES - CYAN THEME
+   GAYA TAMPILAN CREATE MODUL - TEMA EMERALD NAVY
    ===================================================== */
-
-.page-header {
-    margin-bottom: 1.5rem;
+:root {
+    --primary-navy: #0f172a;
+    --primary-emerald: #10b981;
+    --emerald-dark: #059669;
+    --emerald-light: #d1fae5;
+    --bg-gray: #f8fafc;
+    --text-main: #334155;
+    --text-muted: #64748b;
+    --border-color: #e2e8f0;
 }
 
-.header-content {
-    background: white;
-    padding: 1.5rem;
-    border-radius: 16px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+.ins-dashboard {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: #1e293b;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+/* --- HEADER BANNER --- */
+.ins-page-header {
+    margin-bottom: 2rem;
+}
+.ins-banner {
+    position: relative;
+    background: linear-gradient(135deg, var(--primary-emerald) 0%, var(--emerald-dark) 100%);
+    border-radius: 20px;
+    padding: 2.5rem;
+    overflow: hidden;
+    box-shadow: 0 15px 35px rgba(16, 185, 129, 0.25);
+}
+.ins-banner-bg {
+    position: absolute;
+    top: 0; right: 0; bottom: 0; width: 50%;
+    background: radial-gradient(circle at top right, rgba(255, 255, 255, 0.15), transparent 70%);
+    pointer-events: none;
+}
+.watermark-icon {
+    position: absolute;
+    right: 20px;
+    bottom: -20px;
+    font-size: 10rem;
+    color: rgba(255, 255, 255, 0.15);
+    transform: rotate(-10deg);
+}
+.ins-banner-content {
+    position: relative;
+    z-index: 2;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 1rem;
 }
-
-.header-left {
+.ins-banner-text { flex: 1; }
+.header-title-wrapper {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 1.25rem;
+    margin-bottom: 0.75rem;
 }
-
-.back-btn {
-    width: 44px;
-    height: 44px;
-    background: #f1f5f9;
-    border-radius: 12px;
+.ins-back-btn {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #64748b;
+    width: 45px;
+    height: 45px;
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border-radius: 12px;
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.1);
+    transition: all 0.3s ease;
     text-decoration: none;
-    transition: all 0.2s ease;
+    font-size: 1.1rem;
 }
-
-.back-btn:hover {
-    background: #0891b2;
-    color: white;
-}
-
-.header-title {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    font-size: 1.375rem;
-    font-weight: 700;
-    color: #0f172a;
-    margin-bottom: 0.25rem;
-}
-
-.header-title i {
-    color: #0891b2;
-}
-
-.header-subtitle {
-    color: #64748b;
-    font-size: 0.875rem;
-}
-
-/* Form Card */
-.form-card {
+.ins-back-btn:hover {
     background: white;
-    border-radius: 16px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-    padding: 2rem;
+    color: var(--emerald-dark);
+    transform: translateX(-3px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
 }
-
-.form-section {
-    margin-bottom: 2rem;
-    padding-bottom: 2rem;
-    border-bottom: 1px solid #e2e8f0;
+.ins-banner-title {
+    color: white;
+    font-size: 1.75rem;
+    font-weight: 800;
+    margin: 0;
+    line-height: 1.2;
 }
-
-.form-section:last-of-type {
-    margin-bottom: 0;
-    padding-bottom: 0;
-    border-bottom: none;
-}
-
-.section-title {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
+.ins-banner-subtitle {
+    color: rgba(255, 255, 255, 0.9);
     font-size: 1rem;
-    font-weight: 600;
-    color: #0f172a;
     margin-bottom: 1.5rem;
+    max-width: 600px;
+    line-height: 1.6;
 }
 
-.section-title i {
-    color: #0891b2;
-}
-
-.form-group {
-    margin-bottom: 1.25rem;
-}
-
-.form-group:last-child {
-    margin-bottom: 0;
-}
-
-.form-group label {
-    display: block;
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: #374151;
-    margin-bottom: 0.5rem;
-}
-
-.required {
-    color: #ef4444;
-}
-
-.form-control {
-    width: 100%;
-    padding: 0.75rem 1rem;
-    font-size: 0.875rem;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    background: #f8fafc;
-    color: #0f172a;
-    transition: all 0.2s ease;
-}
-
-.form-control:focus {
-    outline: none;
-    border-color: #0891b2;
-    background: white;
-    box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.1);
-}
-
-.form-control.is-invalid {
-    border-color: #ef4444;
-}
-
-.invalid-feedback {
-    display: block;
-    color: #ef4444;
-    font-size: 0.8125rem;
-    margin-top: 0.375rem;
-}
-
-.form-hint {
-    display: block;
-    color: #64748b;
-    font-size: 0.8125rem;
-    margin-top: 0.375rem;
-}
-
-textarea.form-control {
-    resize: vertical;
-    min-height: 100px;
-}
-
-/* File Upload */
-.file-upload-wrapper {
-    position: relative;
-}
-
-.file-input {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    cursor: pointer;
-    z-index: 2;
-}
-
-.file-upload-box {
-    border: 2px dashed #e2e8f0;
-    border-radius: 12px;
-    padding: 2.5rem;
-    text-align: center;
-    background: #f8fafc;
-    transition: all 0.2s ease;
-}
-
-.file-upload-box:hover,
-.file-upload-wrapper:has(.file-input:focus) .file-upload-box {
-    border-color: #0891b2;
-    background: #ecfeff;
-}
-
-.upload-icon {
-    width: 64px;
-    height: 64px;
-    margin: 0 auto 1rem;
-    background: linear-gradient(135deg, #0891b2 0%, #06b6d4 100%);
-    border-radius: 50%;
+/* Tag Glassmorphism */
+.ins-header-tags {
     display: flex;
-    align-items: center;
-    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
 }
-
-.upload-icon i {
-    font-size: 1.5rem;
-    color: white;
-}
-
-.upload-primary {
-    font-size: 0.9375rem;
-    font-weight: 500;
-    color: #0f172a;
-    margin-bottom: 0.25rem;
-}
-
-.upload-secondary {
-    font-size: 0.8125rem;
-    color: #64748b;
-}
-
-.file-preview {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    padding: 1rem;
-    background: #ecfeff;
-    border-radius: 12px;
-    border: 1px solid #a5f3fc;
-}
-
-.file-preview-icon {
-    width: 48px;
-    height: 48px;
-    background: linear-gradient(135deg, #0891b2 0%, #06b6d4 100%);
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.file-preview-icon i {
-    color: white;
-    font-size: 1.25rem;
-}
-
-.file-preview-info {
-    flex: 1;
-}
-
-.file-name {
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: #0f172a;
-    word-break: break-all;
-}
-
-.file-size {
-    font-size: 0.8125rem;
-    color: #64748b;
-}
-
-.file-remove {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: white;
-    border: 1px solid #e2e8f0;
-    color: #64748b;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s ease;
-}
-
-.file-remove:hover {
-    background: #fee2e2;
-    border-color: #fecaca;
-    color: #dc2626;
-}
-
-/* Form Actions */
-.form-actions {
-    display: flex;
-    gap: 1rem;
-    justify-content: flex-end;
-    margin-top: 2rem;
-    padding-top: 2rem;
-    border-top: 1px solid #e2e8f0;
-}
-
-/* Buttons */
-.btn {
+.ins-tag {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.75rem 1.5rem;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(8px);
+    padding: 0.5rem 1rem;
     border-radius: 10px;
-    font-size: 0.875rem;
-    font-weight: 500;
-    text-decoration: none;
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* --- FORM CARD --- */
+.ins-form-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+    padding: 2.5rem;
+    margin-bottom: 3rem;
+}
+
+.ins-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--primary-navy);
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px dashed var(--border-color);
+}
+.heading-icon {
+    width: 40px; height: 40px;
+    background: var(--emerald-light);
+    color: var(--emerald-dark);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+}
+
+/* Form Groups */
+.ins-form-group { margin-bottom: 1.5rem; }
+.ins-form-group label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--primary-navy);
+    margin-bottom: 0.6rem;
+}
+.ins-form-control {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    font-size: 0.95rem;
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--text-main);
     transition: all 0.2s ease;
-    border: none;
-    cursor: pointer;
+    font-family: inherit;
+}
+.ins-form-control:focus {
+    outline: none;
+    border-color: var(--primary-emerald);
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+}
+.ins-form-control.is-invalid {
+    border-color: #ef4444;
+}
+.invalid-feedback {
+    color: #ef4444;
+    font-size: 0.85rem;
+    margin-top: 0.4rem;
+}
+.form-hint {
+    display: block;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin-top: 0.4rem;
+}
+textarea.ins-form-control { resize: vertical; min-height: 120px; }
+
+/* File Upload Area */
+.file-upload-wrapper { position: relative; }
+.file-input {
+    position: absolute;
+    width: 100%; height: 100%;
+    opacity: 0; cursor: pointer; z-index: 10;
+}
+.file-upload-box {
+    border: 2px dashed #cbd5e1;
+    border-radius: 16px;
+    padding: 3rem 2rem;
+    text-align: center;
+    background: #f8fafc;
+    transition: all 0.3s ease;
+}
+.file-upload-box:hover,
+.file-input:focus + .file-upload-box {
+    border-color: var(--primary-emerald);
+    background: #f0fdf4;
+}
+.upload-icon {
+    width: 70px; height: 70px;
+    margin: 0 auto 1.25rem;
+    background: linear-gradient(135deg, var(--emerald-light) 0%, #a7f3d0 100%);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+}
+.upload-icon i { font-size: 2rem; color: var(--emerald-dark); }
+.upload-primary {
+    font-size: 1.1rem; font-weight: 600; color: var(--primary-navy); margin-bottom: 0.5rem;
+}
+.upload-secondary {
+    font-size: 0.85rem; color: var(--text-muted); margin: 0;
 }
 
-.btn-primary {
-    background: linear-gradient(135deg, #0891b2 0%, #06b6d4 100%);
+/* File Preview */
+.file-preview {
+    display: flex; align-items: center; gap: 1.25rem;
+    padding: 1.25rem;
+    background: #f0fdf4;
+    border-radius: 12px;
+    border: 1px solid #bbf7d0;
+}
+.file-preview-icon {
+    width: 50px; height: 50px;
+    background: var(--primary-emerald); color: white;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+}
+.file-preview-info { flex: 1; min-width: 0; }
+.file-name {
+    font-size: 0.95rem; font-weight: 600; color: var(--primary-navy);
+    margin: 0 0 0.25rem 0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.file-size { font-size: 0.85rem; color: var(--emerald-dark); margin: 0; font-weight: 500;}
+.file-remove-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: white; border: 1px solid #fecaca; color: #ef4444;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all 0.2s;
+}
+.file-remove-btn:hover { background: #ef4444; color: white; }
+
+/* Form Actions */
+.ins-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-color);
+}
+.ins-btn-primary {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, var(--primary-emerald), var(--emerald-dark));
     color: white;
-    box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
+    padding: 0.85rem 1.5rem;
+    border-radius: 12px;
+    font-weight: 700; font-size: 0.95rem;
+    border: none; cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
 }
-
-.btn-primary:hover {
-    box-shadow: 0 6px 20px rgba(6, 182, 212, 0.4);
+.ins-btn-primary:hover {
     transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(16, 185, 129, 0.35);
+}
+.ins-btn-secondary {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: white;
+    color: var(--text-muted);
+    padding: 0.85rem 1.5rem;
+    border-radius: 12px;
+    font-weight: 600; font-size: 0.95rem;
+    border: 2px solid var(--border-color);
+    text-decoration: none; transition: all 0.2s;
+}
+.ins-btn-secondary:hover {
+    border-color: #cbd5e1; color: var(--primary-navy); background: #f1f5f9;
 }
 
-.btn-secondary {
-    background: #f1f5f9;
-    color: #64748b;
+/* Animations */
+.animate-slide-up { animation: slideUpFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.animate-fade-in { animation: fadeIn 0.5s ease-out both; }
+@keyframes slideUpFade {
+    0% { opacity: 0; transform: translateY(20px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
 }
 
-.btn-secondary:hover {
-    background: #e2e8f0;
-    color: #475569;
-}
-
-/* Responsive */
 @media (max-width: 768px) {
-    .form-card {
-        padding: 1.5rem;
-    }
-    
-    .form-actions {
-        flex-direction: column-reverse;
-    }
-    
-    .form-actions .btn {
-        width: 100%;
-        justify-content: center;
-    }
+    .ins-form-card { padding: 1.5rem; }
+    .ins-banner { padding: 1.75rem; }
+    .ins-form-actions { flex-direction: column-reverse; }
+    .ins-form-actions button, .ins-form-actions a { width: 100%; text-align: center; }
 }
 </style>
 @endpush
@@ -470,32 +460,57 @@ document.addEventListener('DOMContentLoaded', function() {
     const fileRemove = document.getElementById('fileRemove');
 
     function formatFileSize(bytes) {
-        if (bytes >= 1073741824) {
-            return (bytes / 1073741824).toFixed(2) + ' GB';
-        } else if (bytes >= 1048576) {
-            return (bytes / 1048576).toFixed(2) + ' MB';
-        } else if (bytes >= 1024) {
-            return (bytes / 1024).toFixed(2) + ' KB';
-        } else {
-            return bytes + ' bytes';
-        }
+        if (bytes >= 1073741824) return (bytes / 1073741824).toFixed(2) + ' GB';
+        if (bytes >= 1048576) return (bytes / 1048576).toFixed(2) + ' MB';
+        if (bytes >= 1024) return (bytes / 1024).toFixed(2) + ' KB';
+        return bytes + ' bytes';
     }
 
-    fileInput.addEventListener('change', function() {
-        if (this.files && this.files[0]) {
-            const file = this.files[0];
-            fileName.textContent = file.name;
-            fileSize.textContent = formatFileSize(file.size);
-            fileUploadBox.style.display = 'none';
-            filePreview.style.display = 'flex';
-        }
-    });
+    if (fileInput) {
+        // Prevent default drag behaviors
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            fileUploadBox.addEventListener(eventName, preventDefaults, false);
+        });
 
-    fileRemove.addEventListener('click', function() {
-        fileInput.value = '';
-        fileUploadBox.style.display = 'block';
-        filePreview.style.display = 'none';
-    });
+        function preventDefaults (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        // Highlight drop area when item is dragged over it
+        ['dragenter', 'dragover'].forEach(eventName => {
+            fileUploadBox.addEventListener(eventName, highlight, false);
+        });
+        ['dragleave', 'drop'].forEach(eventName => {
+            fileUploadBox.addEventListener(eventName, unhighlight, false);
+        });
+
+        function highlight(e) {
+            fileUploadBox.style.borderColor = 'var(--primary-emerald)';
+            fileUploadBox.style.background = '#f0fdf4';
+        }
+        function unhighlight(e) {
+            fileUploadBox.style.borderColor = '#cbd5e1';
+            fileUploadBox.style.background = '#f8fafc';
+        }
+
+        fileInput.addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                const file = this.files[0];
+                fileName.textContent = file.name;
+                fileSize.textContent = formatFileSize(file.size);
+                fileUploadBox.style.display = 'none';
+                filePreview.style.display = 'flex';
+            }
+        });
+
+        fileRemove.addEventListener('click', function(e) {
+            e.preventDefault();
+            fileInput.value = '';
+            fileUploadBox.style.display = 'block';
+            filePreview.style.display = 'none';
+        });
+    }
 });
 </script>
 @endpush

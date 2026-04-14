@@ -103,4 +103,9 @@ class PendaftaranPraktikum extends Model
     {
         return $this->hasOne(Sertifikat::class, 'pendaftaran_id');
     }
+
+    public function nilaiKomponen()
+    {
+        return $this->hasMany(NilaiKomponen::class, 'pendaftaran_id');
+    }
 }

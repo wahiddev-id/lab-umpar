@@ -29,11 +29,23 @@ Route::get('/nilai', [Instruktur\NilaiController::class, 'index'])->name('nilai.
 Route::get('/nilai/jadwal/{jadwal}', [Instruktur\NilaiController::class, 'show'])->name('nilai.show');
 Route::get('/nilai/jadwal/{jadwal}/edit', [Instruktur\NilaiController::class, 'edit'])->name('nilai.edit');
 Route::put('/nilai/jadwal/{jadwal}', [Instruktur\NilaiController::class, 'update'])->name('nilai.update');
+Route::post('/nilai/jadwal/{jadwal}/finalize', [Instruktur\NilaiController::class, 'finalize'])->name('nilai.finalize');
+Route::get('/nilai/jadwal/{jadwal}/pdf', [Instruktur\NilaiController::class, 'downloadPdf'])->name('nilai.pdf');
+
+Route::get('/nilai/jadwal/{jadwal}/komponen', [Instruktur\NilaiController::class, 'komponen'])->name('nilai.komponen');
+Route::post('/nilai/jadwal/{jadwal}/komponen', [Instruktur\NilaiController::class, 'storeKomponen'])->name('nilai.store-komponen');
+Route::delete('/nilai/komponen/{komponen}', [Instruktur\NilaiController::class, 'destroyKomponen'])->name('nilai.destroy-komponen');
 
 // Modul
 Route::get('/modul', [Instruktur\ModulController::class, 'index'])->name('modul.index');
 Route::get('/modul/jadwal/{jadwal}', [Instruktur\ModulController::class, 'show'])->name('modul.show');
+Route::get('/modul/jadwal/{jadwal}/get-modules', [Instruktur\ModulController::class, 'getModules'])->name('modul.get-modules');
 Route::get('/modul/jadwal/{jadwal}/create', [Instruktur\ModulController::class, 'create'])->name('modul.create');
 Route::post('/modul/jadwal/{jadwal}', [Instruktur\ModulController::class, 'store'])->name('modul.store');
+Route::post('/modul/jadwal/{jadwal}/copy', [Instruktur\ModulController::class, 'copy'])->name('modul.copy');
 Route::get('/modul/{modul}/download', [Instruktur\ModulController::class, 'download'])->name('modul.download');
 Route::delete('/modul/{modul}', [Instruktur\ModulController::class, 'destroy'])->name('modul.destroy');
+// Profil
+Route::get('/profile', [Instruktur\ProfileController::class, 'edit'])->name('profile.edit');
+Route::put('/profile', [Instruktur\ProfileController::class, 'update'])->name('profile.update');
+

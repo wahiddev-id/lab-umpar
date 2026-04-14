@@ -34,7 +34,7 @@ class PendaftaranController extends Controller
                 ->with('error', 'Tidak ada periode pendaftaran yang aktif saat ini');
         }
 
-        $kelas = Kelas::all();
+        $kelas = Kelas::whereIn('nama_kelas', ['A', 'B', 'C', 'D', 'F'])->get();
 
         return view('mahasiswa.pendaftaran.create', compact('activePeriods', 'kelas'));
     }

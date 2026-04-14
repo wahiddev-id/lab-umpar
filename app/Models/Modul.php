@@ -21,6 +21,7 @@ class Modul extends Model
         'file_type',
         'file_size',
         'pertemuan_ke',
+        'download_count',
     ];
 
     /**

@@ -49,7 +49,7 @@
             <tr>
                 <th width="5%">No</th>
                 <th width="20%">Praktikum</th>
-                <th width="20%">Mata Kuliah</th>
+                <th width="20%">Sub Lab</th>
                 <th width="10%">Kelas</th>
                 <th width="20%">Waktu</th>
                 <th width="10%">Ruangan</th>

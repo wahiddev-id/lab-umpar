@@ -15,18 +15,24 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
         
+        $jadwal = Jadwal::with(['praktikum', 'kelas', 'ruangan', 'periode', 'sesi'])
+            ->where('instruktur_id', $user->id)
+            ->get();
+
         $data = [
-            'jadwal_aktif' => Jadwal::with(['praktikum', 'kelas', 'ruangan'])
-                ->where('instruktur_id', $user->id)
-                ->count(),
+            'jadwal_aktif' => $jadwal->count(),
             'total_peserta' => PendaftaranPraktikum::whereHas('jadwal', function($q) use ($user) {
                     $q->where('instruktur_id', $user->id);
                 })
                 ->where('status', 'diterima')
                 ->count(),
-            'jadwal' => Jadwal::with(['praktikum', 'kelas', 'ruangan', 'periode'])
-                ->where('instruktur_id', $user->id)
-                ->get(),
+            'jadwal' => $jadwal,
+            'pendaftaran_menunggu' => PendaftaranPraktikum::whereHas('jadwal', function($q) use ($user) {
+                    $q->where('instruktur_id', $user->id);
+                })
+                ->where('status', 'menunggu')
+                ->count(),
+            'total_sesi' => $jadwal->sum(fn($j) => $j->sesi->count()),
         ];
 
         return view('instruktur.dashboard', $data);
